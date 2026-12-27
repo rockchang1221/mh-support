@@ -1,1 +1,339 @@
+<!-- TS208 專用次導覽列：./TS208-fg46h/sub-header.html -->
+<style>
+  .mh-subheader {
+    position: relative;
+    flex-shrink: 0;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 20px;
+    background: #fbfbfd;
+    border-bottom: 1px solid #e5e5e7;
+    z-index: 25;
+  }
 
+  /* 左側功能按鍵區 */
+  .mh-sub-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .mh-sub-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: #0071e3;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mh-sub-btn:hover {
+    background: #0077ed;
+  }
+
+  .mh-sub-btn:active {
+    transform: scale(0.97);
+  }
+
+  .mh-sub-btn:focus-visible {
+    outline: 2px solid #0071e3;
+    outline-offset: 2px;
+  }
+
+  .mh-sub-btn svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  /* 右側組件切換自訂下拉選單 */
+  .mh-sub-switcher {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .mh-model-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #6e6e73;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .mh-dropdown {
+    position: relative;
+    min-width: 0;
+  }
+
+  .mh-dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 32px;
+    min-width: 136px;
+    max-width: 240px;
+    padding: 0 12px 0 14px;
+    border-radius: 999px;
+    border: 1px solid #d2d2d7;
+    background: #ffffff;
+    color: #1d1d1f;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    transition: border-color 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mh-dropdown-trigger:hover {
+    border-color: #b0b0b8;
+    background: #ffffff;
+  }
+
+  .mh-dropdown.is-open .mh-dropdown-trigger,
+  .mh-dropdown-trigger:focus-visible {
+    outline: none;
+    border-color: #0071e3;
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.18);
+  }
+
+  .mh-dropdown-value {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mh-dropdown-chevron {
+    width: 14px;
+    height: 14px;
+    color: #6e6e73;
+    flex-shrink: 0;
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                color 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mh-dropdown.is-open .mh-dropdown-chevron {
+    transform: rotate(180deg);
+    color: #0071e3;
+  }
+
+  /* 浮動蘋果風選單面板 */
+  .mh-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 212px;
+    max-width: min(280px, calc(100vw - 28px));
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
+    z-index: 60;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-4px) scale(0.98);
+    transform-origin: top right;
+    transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0.16s;
+  }
+
+  .mh-dropdown.is-open .mh-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  .mh-dropdown-group-label {
+    padding: 6px 10px 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #86868b;
+    letter-spacing: 0.02em;
+    user-select: none;
+  }
+
+  .mh-dropdown-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #1d1d1f;
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+                color 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mh-dropdown-item:hover,
+  .mh-dropdown-item:focus-visible {
+    outline: none;
+    background: #f5f5f7;
+  }
+
+  .mh-dropdown-item[aria-selected="true"] {
+    background: rgba(0, 113, 227, 0.08);
+    color: #0071e3;
+    font-weight: 600;
+  }
+
+  .mh-dropdown-item[aria-selected="true"]:hover {
+    background: rgba(0, 113, 227, 0.12);
+  }
+
+  .mh-item-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mh-item-check {
+    width: 14px;
+    height: 14px;
+    color: #0071e3;
+    flex-shrink: 0;
+    opacity: 0;
+  }
+
+  .mh-dropdown-item[aria-selected="true"] .mh-item-check {
+    opacity: 1;
+  }
+
+  .mh-dropdown-divider {
+    height: 1px;
+    margin: 5px 8px;
+    background: #f0f0f2;
+  }
+
+  .mh-dropdown-note {
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #86868b;
+    user-select: none;
+  }
+
+  @media (max-width: 768px) {
+    .mh-subheader {
+      height: 44px;
+      padding: 0 14px;
+      gap: 8px;
+    }
+
+    .mh-sub-btn {
+      height: 30px;
+      padding: 0 12px;
+      font-size: 12.5px;
+      gap: 5px;
+    }
+
+    .mh-model-label {
+      display: none;
+    }
+
+    .mh-dropdown-trigger {
+      height: 30px;
+      min-width: 118px;
+      max-width: 178px;
+      padding: 0 10px 0 12px;
+      font-size: 12.5px;
+      gap: 6px;
+    }
+
+    .mh-dropdown-menu {
+      min-width: 192px;
+    }
+
+    .mh-dropdown-item {
+      padding: 9px 10px;
+      font-size: 13.5px;
+    }
+  }
+</style>
+
+<div class="mh-subheader" role="toolbar" aria-label="TS208 組件工具列">
+  <div class="mh-sub-actions">
+    <button type="button" class="mh-sub-btn" id="reset-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+      <span>重設視角</span>
+    </button>
+  </div>
+
+  <div class="mh-sub-switcher">
+    <span class="mh-model-label">TS208</span>
+
+    <div class="mh-dropdown" id="assembly-dropdown">
+      <button
+        type="button"
+        class="mh-dropdown-trigger"
+        id="assembly-trigger"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-controls="assembly-menu"
+      >
+        <span class="mh-dropdown-value" id="assembly-value">主軸組件</span>
+        <svg class="mh-dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+
+      <div class="mh-dropdown-menu" id="assembly-menu" role="listbox" aria-label="切換 TS208 組件分解圖">
+        <div class="mh-dropdown-group-label">TS208 組件分解圖</div>
+
+        <button type="button" class="mh-dropdown-item" role="option" data-href="spindle.html" aria-selected="true">
+          <span class="mh-item-label">主軸組件</span>
+          <svg class="mh-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+
+        <!-- 新增同型號其他組件頁面時，複製上方 button 並修改 data-href 與名稱即可：
+        <button type="button" class="mh-dropdown-item" role="option" data-href="tension.html" aria-selected="false">
+          <span class="mh-item-label">張力組件</span>
+          <svg class="mh-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+        -->
+
+        <div class="mh-dropdown-divider" role="separator"></div>
+        <div class="mh-dropdown-note">更多組件建置中</div>
+      </div>
+    </div>
+  </div>
+</div>
