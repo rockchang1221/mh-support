@@ -546,7 +546,7 @@
 
     .table-controls {
       flex-shrink: 0;
-      padding: 12px 16px 10px;
+      padding: 10px 16px;
       border-bottom: 1px solid var(--border-hairline);
       display: flex;
       flex-direction: column;
@@ -554,73 +554,8 @@
       background: var(--bg-surface);
     }
 
-    .search-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-wrap svg {
-      position: absolute;
-      left: 12px;
-      width: 14px;
-      height: 14px;
-      color: var(--ink-tertiary);
-      pointer-events: none;
-    }
-
-    .search-input {
-      width: 100%;
-      height: 34px;
-      padding: 0 32px 0 34px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      background: var(--bg-subtle);
-      font-size: 13px;
-      color: var(--ink-primary);
-      transition: background-color 0.14s, border-color 0.14s, box-shadow 0.14s;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-
-    .search-input::placeholder {
-      color: var(--ink-tertiary);
-    }
-
-    .search-input::-webkit-search-cancel-button {
-      -webkit-appearance: none;
-      appearance: none;
-    }
-
-    .search-input:focus {
-      outline: none;
-      background: var(--bg-surface);
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-ring);
-    }
-
-    .search-clear {
-      position: absolute;
-      right: 6px;
-      width: 22px;
-      height: 22px;
-      border: none;
-      border-radius: 50%;
-      background: transparent;
-      color: var(--ink-tertiary);
+    .table-controls[hidden] {
       display: none;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .search-clear.visible {
-      display: inline-flex;
-    }
-
-    .search-clear:hover {
-      background: #e5e5ea;
-      color: var(--ink-primary);
     }
 
     /* ── Group / Step Filter Capsule Strip ── */
@@ -770,15 +705,6 @@
       line-height: 1.3;
     }
 
-    .col-spec {
-      width: 28%;
-      color: #3a3a3c;
-      font-variant-numeric: tabular-nums;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
     .col-qty {
       width: 62px;
       text-align: center;
@@ -900,10 +826,6 @@
         width: 44px;
       }
 
-      .col-spec {
-        width: 26%;
-      }
-
       .col-qty {
         width: 48px;
       }
@@ -984,7 +906,7 @@
                 </svg>
                 <span>公司電話</span>
               </span>
-              <a class="contact-link" href="tel:0425234658">04-25234658</a>
+              <a class="contact-link" href="tel:+886-4-25234658">+886-4-25234658</a>
             </div>
             <div class="contact-row">
               <span class="contact-label">
@@ -1031,21 +953,7 @@
     </section>
 
     <section class="table-pane" id="table-pane" aria-label="零件規格表" hidden>
-      <div class="table-controls" id="table-controls">
-        <div class="search-wrap" id="search-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input type="search" id="search-input" class="search-input" placeholder="搜尋編號、零件名稱或規格" autocomplete="off" />
-          <button type="button" class="search-clear" id="search-clear" aria-label="清除搜尋">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-        </div>
-
+      <div class="table-controls" id="table-controls" hidden>
         <div class="group-strip" id="group-strip" role="tablist" aria-label="組裝群組篩選" hidden></div>
       </div>
 
@@ -1054,8 +962,7 @@
           <thead>
             <tr>
               <th class="col-id">編號</th>
-              <th class="col-name">名稱</th>
-              <th class="col-spec">規格</th>
+              <th class="col-name">零件名稱與規格</th>
               <th class="col-qty">數量</th>
             </tr>
           </thead>
@@ -1075,16 +982,185 @@
     // =========================================================================
     const CONFIG = {
       PAGE_TITLE: '茗暉機械｜TS208 主軸組件 3D 零件檢視',
-      MODEL_URL: './TS208-Spindle.gltf', // 預設 3D 模型路徑（相容 .gltf 與 .glb）
+      MODEL_URL: './TS208-fg46h/TS208-Spindle.gltf', // 預設 3D 模型路徑（相容 .gltf 與 .glb）
       CSV_URL: null,                                  // 預設 null：自動讀取同資料夾、同檔名的 .csv；有值時手動覆蓋
       PDF_URL: null,                                  // 預設 null：依目前網頁檔名自動對應同名 .pdf（例如 UpperRoller.html -> ./UpperRoller.pdf）
       MODEL_ROTATION_X: Math.PI / 2,                  // 轉正座標軸，確保主軸維持水平
-      HEADER_URL: '../header.html',                    // 全站共用主導覽列（自動解析 logo/logo.svg）
-      SUB_HEADER_URL: './sub-header.html',// TS208 專用次導覽列
+      HEADER_URL: './header.html',                    // 全站共用主導覽列（自動解析 logo/logo.svg）
+      SUB_HEADER_URL: './TS208-fg46h/sub-header.html',// TS208 專用次導覽列
       CURRENT_ASSEMBLY_PAGE: 'spindle.html',
+      DEFAULT_LANG: 'tc',                             // 預設語系：tc / sc / vi / th / en
       IDLE_PROMPT: '點選零件查看名稱',
       ACCENT_HEX: 0x0071e3,
     };
+
+    // =========================================================================
+    // 多語系設定（繁體中文 tc / 簡體中文 sc / 越南文 vi / 泰文 th / 英文 en）
+    // =========================================================================
+    const LANG_STORAGE_KEY = 'mh_support_lang';
+    const SUPPORTED_LANGS = ['tc', 'sc', 'vi', 'th', 'en'];
+
+    const UI_TEXT = {
+      tc: {
+        nativeName: '繁體中文',
+        htmlLang: 'zh-Hant',
+        loading: '載入模型中…',
+        idlePrompt: '點選零件查看名稱',
+        focus: '聚焦',
+        focusTitle: '拉近鏡頭對準此零件',
+        copy: '複製資訊',
+        copied: '已複製',
+        copyTitle: '複製零件資訊',
+        copyPrefix: '複製',
+        colId: '編號',
+        colName: '零件名稱與規格',
+        colQty: '數量',
+        allGroups: '全部',
+        emptySearch: '找不到符合條件的零件',
+        resetView: '重設視角',
+        downloadPdf: '下載組件圖',
+        fadeOthers: '淡化其他',
+        helpDesktop: '左鍵／中鍵：旋轉｜右鍵／Shift+左鍵：平移｜滾輪：游標縮放｜雙擊：聚焦零件',
+        helpTouch: '單指拖曳：旋轉｜雙指開合／拖曳：縮放與平移｜雙擊：聚焦零件',
+        fallbackTitle: '無法讀取 3D 零件圖檔',
+        fallbackDesc: '檔案目前無法載入，如需協助或索取零件圖面，請與本公司聯繫。',
+        phoneLabel: '公司電話',
+        emailLabel: '電子郵件',
+        retryLoad: '重新載入',
+      },
+      sc: {
+        nativeName: '简体中文',
+        htmlLang: 'zh-Hans',
+        loading: '加载模型中…',
+        idlePrompt: '点选零件查看名称',
+        focus: '聚焦',
+        focusTitle: '拉近镜头对准此零件',
+        copy: '复制信息',
+        copied: '已复制',
+        copyTitle: '复制零件信息',
+        copyPrefix: '复制',
+        colId: '编号',
+        colName: '零件名称与规格',
+        colQty: '数量',
+        allGroups: '全部',
+        emptySearch: '找不到符合条件的零件',
+        resetView: '重设视角',
+        downloadPdf: '下载组件图',
+        fadeOthers: '淡化其他',
+        helpDesktop: '左键／中键：旋转｜右键／Shift+左键：平移｜滚轮：光标缩放｜双击：聚焦零件',
+        helpTouch: '单指拖拽：旋转｜双指缩放／拖拽：缩放与平移｜双击：聚焦零件',
+        fallbackTitle: '无法读取 3D 零件图档',
+        fallbackDesc: '文件目前无法加载，如需协助或索取零件图纸，请与本公司联系。',
+        phoneLabel: '公司电话',
+        emailLabel: '电子邮件',
+        retryLoad: '重新加载',
+      },
+      vi: {
+        nativeName: 'Tiếng Việt',
+        htmlLang: 'vi',
+        loading: 'Đang tải mô hình…',
+        idlePrompt: 'Chọn linh kiện để xem tên',
+        focus: 'Tiêu điểm',
+        focusTitle: 'Phóng to vào linh kiện này',
+        copy: 'Sao chép',
+        copied: 'Đã sao chép',
+        copyTitle: 'Sao chép thông tin linh kiện',
+        copyPrefix: 'Sao chép',
+        colId: 'Mã',
+        colName: 'Tên & Quy cách linh kiện',
+        colQty: 'SL',
+        allGroups: 'Tất cả',
+        emptySearch: 'Không tìm thấy linh kiện phù hợp',
+        resetView: 'Đặt lại góc nhìn',
+        downloadPdf: 'Tải bản vẽ',
+        fadeOthers: 'Làm mờ khác',
+        helpDesktop: 'Chuột trái/giữa: Xoay｜Chuột phải/Shift+Trái: Di chuyển｜Cuộn: Thu phóng｜Nhấp đúp: Tiêu điểm',
+        helpTouch: '1 ngón: Xoay｜2 ngón: Thu phóng & Di chuyển｜Chạm đúp: Tiêu điểm',
+        fallbackTitle: 'Không thể tải tệp 3D',
+        fallbackDesc: 'Hiện không thể tải bản vẽ linh kiện. Vui lòng liên hệ với chúng tôi để được hỗ trợ.',
+        phoneLabel: 'Điện thoại',
+        emailLabel: 'Email',
+        retryLoad: 'Tải lại',
+      },
+      th: {
+        nativeName: 'ภาษาไทย',
+        htmlLang: 'th',
+        loading: 'กำลังโหลดโมเดล…',
+        idlePrompt: 'คลิกที่ชิ้นส่วนเพื่อดูชื่อ',
+        focus: 'โฟกัส',
+        focusTitle: 'ซูมเข้าที่ชิ้นส่วนนี้',
+        copy: 'คัดลอก',
+        copied: 'คัดลอกแล้ว',
+        copyTitle: 'คัดลอกข้อมูลชิ้นส่วน',
+        copyPrefix: 'คัดลอก',
+        colId: 'รหัส',
+        colName: 'ชื่อชิ้นส่วนและสเปก',
+        colQty: 'จำนวน',
+        allGroups: 'ทั้งหมด',
+        emptySearch: 'ไม่พบชิ้นส่วนที่ตรงกัน',
+        resetView: 'รีเซ็ตมุมมอง',
+        downloadPdf: 'ดาวน์โหลดแบบ',
+        fadeOthers: 'จางชิ้นส่วนอื่น',
+        helpDesktop: 'คลิกซ้าย/กลาง: หมุน｜คลิกขวา/Shift+ซ้าย: เลื่อน｜ลูกกลิ้ง: ซูม｜ดับเบิลคลิก: โฟกัส',
+        helpTouch: '1 นิ้ว: หมุน｜2 นิ้ว: ซูมและเลื่อน｜แตะสองครั้ง: โฟกัส',
+        fallbackTitle: 'ไม่สามารถโหลดไฟล์ 3D ได้',
+        fallbackDesc: 'ไม่สามารถโหลดแบบชิ้นส่วนได้ในขณะนี้ กรุณาติดต่อบริษัทเพื่อขอความช่วยเหลือ',
+        phoneLabel: 'โทรศัพท์',
+        emailLabel: 'อีเมล',
+        retryLoad: 'โหลดใหม่',
+      },
+      en: {
+        nativeName: 'English',
+        htmlLang: 'en',
+        loading: 'Loading model…',
+        idlePrompt: 'Select a part to view details',
+        focus: 'Focus',
+        focusTitle: 'Focus camera on this part',
+        copy: 'Copy',
+        copied: 'Copied',
+        copyTitle: 'Copy part info',
+        copyPrefix: 'Copy',
+        colId: 'No.',
+        colName: 'Part Name & Spec',
+        colQty: 'Qty',
+        allGroups: 'All',
+        emptySearch: 'No matching parts found',
+        resetView: 'Reset View',
+        downloadPdf: 'Download Drawing',
+        fadeOthers: 'Fade Others',
+        helpDesktop: 'Left/Middle: Orbit｜Right/Shift+Left: Pan｜Scroll: Zoom to cursor｜Double-click: Focus',
+        helpTouch: '1-finger: Orbit｜2-finger: Zoom & Pan｜Double-tap: Focus',
+        fallbackTitle: 'Unable to load 3D model',
+        fallbackDesc: 'The assembly drawing file could not be loaded. Please contact us for assistance.',
+        phoneLabel: 'Phone',
+        emailLabel: 'Email',
+        retryLoad: 'Retry',
+      },
+    };
+
+    function detectInitialLanguage() {
+      try {
+        const paramLang = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
+        if (paramLang && SUPPORTED_LANGS.includes(paramLang)) return paramLang;
+      } catch {
+        // 忽略 URL 解析錯誤
+      }
+      try {
+        const saved = window.localStorage.getItem(LANG_STORAGE_KEY)?.toLowerCase();
+        if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+      } catch {
+        // 忽略 storage 權限限制
+      }
+      return SUPPORTED_LANGS.includes(CONFIG.DEFAULT_LANG) ? CONFIG.DEFAULT_LANG : 'tc';
+    }
+
+    let currentLang = detectInitialLanguage();
+
+    function t(key) {
+      return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.tc[key] || '';
+    }
+
+    document.documentElement.lang = t('htmlLang');
 
     /**
      * 依 MODEL_URL 自動推導同資料夾同名 .csv 路徑，或採用 CONFIG.CSV_URL 手動覆蓋
@@ -1166,6 +1242,89 @@
       }
     }
 
+    function syncHeaderLangUI() {
+      const langValueEl = headerSlot.querySelector('#lang-value');
+      const langOptions = headerSlot.querySelectorAll('.mh-lang-option');
+      if (langValueEl) {
+        langValueEl.textContent = t('nativeName');
+      }
+      langOptions.forEach((opt) => {
+        opt.setAttribute('aria-selected', String(opt.dataset.lang === currentLang));
+      });
+    }
+
+    function bindHeaderControls() {
+      const dropdown = headerSlot.querySelector('#lang-dropdown');
+      const trigger = headerSlot.querySelector('#lang-trigger');
+      const options = Array.from(headerSlot.querySelectorAll('.mh-lang-option'));
+      if (!dropdown || !trigger || options.length === 0) return;
+
+      syncHeaderLangUI();
+
+      const setOpen = (open) => {
+        dropdown.classList.toggle('is-open', open);
+        trigger.setAttribute('aria-expanded', String(open));
+        if (open) {
+          const subDropdown = subHeaderSlot.querySelector('#assembly-dropdown');
+          const subTrigger = subHeaderSlot.querySelector('#assembly-trigger');
+          if (subDropdown?.classList.contains('is-open')) {
+            subDropdown.classList.remove('is-open');
+            subTrigger?.setAttribute('aria-expanded', 'false');
+          }
+        }
+      };
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!dropdown.classList.contains('is-open'));
+      });
+
+      options.forEach((opt, idx) => {
+        opt.addEventListener('click', () => {
+          const nextLang = opt.dataset.lang;
+          setOpen(false);
+          if (nextLang) setLanguage(nextLang);
+        });
+
+        opt.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            options[(idx + 1) % options.length]?.focus();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            options[(idx - 1 + options.length) % options.length]?.focus();
+          } else if (e.key === 'Escape') {
+            setOpen(false);
+            trigger.focus();
+          }
+        });
+      });
+
+      trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+          if (!dropdown.classList.contains('is-open')) {
+            e.preventDefault();
+            setOpen(true);
+            const activeOpt = options.find((o) => o.getAttribute('aria-selected') === 'true') || options[0];
+            activeOpt?.focus();
+          }
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!dropdown.contains(e.target)) {
+          setOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && dropdown.classList.contains('is-open')) {
+          setOpen(false);
+          trigger.focus();
+        }
+      });
+    }
+
     function syncSubHeaderState() {
       const fadeBtn = subHeaderSlot.querySelector('#fade-btn');
       if (fadeBtn) {
@@ -1203,6 +1362,7 @@
       }
 
       syncSubHeaderState();
+      applyLanguageUI();
 
       const dropdown = subHeaderSlot.querySelector('#assembly-dropdown');
       const trigger = subHeaderSlot.querySelector('#assembly-trigger');
@@ -1226,6 +1386,14 @@
       const setOpen = (open) => {
         dropdown.classList.toggle('is-open', open);
         trigger.setAttribute('aria-expanded', String(open));
+        if (open) {
+          const langDropdown = headerSlot.querySelector('#lang-dropdown');
+          const langTrigger = headerSlot.querySelector('#lang-trigger');
+          if (langDropdown?.classList.contains('is-open')) {
+            langDropdown.classList.remove('is-open');
+            langTrigger?.setAttribute('aria-expanded', 'false');
+          }
+        }
       };
 
       trigger.addEventListener('click', (e) => {
@@ -1286,8 +1454,7 @@
     const copyBtnText = document.getElementById('copy-btn-text');
 
     const tablePane = document.getElementById('table-pane');
-    const searchInput = document.getElementById('search-input');
-    const searchClearBtn = document.getElementById('search-clear');
+    const tableControls = document.getElementById('table-controls');
     const groupStrip = document.getElementById('group-strip');
     const tbody = document.getElementById('parts-tbody');
 
@@ -1346,7 +1513,8 @@
     }
 
     /**
-     * 依第一列標題名稱對應欄位，忽略 drawing_no 內部欄位與無效空列
+     * 依第一列標題名稱對應欄位（支援多語系 12 欄架構並向下相容舊版 name 欄），忽略 drawing_no 內部欄位與無效空列
+     * 新架構欄位：id, cad_nodes, name_tc, name_sc, name_vi, name_th, name_en, spec, qty, drawing_no, group, note
      */
     function parsePartsFromCsv(csvText) {
       const records = parseCsvText(csvText);
@@ -1357,43 +1525,67 @@
 
       const idxId = colIndex('id');
       const idxNodes = colIndex('cad_nodes');
-      const idxName = colIndex('name');
+      const idxNameLegacy = colIndex('name');
+      const idxNameTc = colIndex('name_tc');
+      const idxNameSc = colIndex('name_sc');
+      const idxNameVi = colIndex('name_vi');
+      const idxNameTh = colIndex('name_th');
+      const idxNameEn = colIndex('name_en');
       const idxSpec = colIndex('spec');
       const idxQty = colIndex('qty');
       const idxGroup = colIndex('group');
       const idxNote = colIndex('note');
       // drawing_no 為內部圖號，前台故意不讀取也不儲存
 
-      if (idxName === -1 && idxNodes === -1) return [];
+      const hasAnyNameCol =
+        idxNameTc !== -1 ||
+        idxNameSc !== -1 ||
+        idxNameVi !== -1 ||
+        idxNameTh !== -1 ||
+        idxNameEn !== -1 ||
+        idxNameLegacy !== -1;
+
+      if (!hasAnyNameCol && idxNodes === -1) return [];
+
+      const readCell = (rec, idx) => (idx !== -1 ? String(rec[idx] ?? '').trim() : '');
 
       const result = [];
       for (let i = 1; i < records.length; i++) {
         const rec = records[i];
-        const rawName = idxName !== -1 ? String(rec[idxName] ?? '').trim() : '';
+        const legacyName = readCell(rec, idxNameLegacy);
+        const names = {
+          tc: readCell(rec, idxNameTc) || legacyName,
+          sc: readCell(rec, idxNameSc),
+          vi: readCell(rec, idxNameVi),
+          th: readCell(rec, idxNameTh),
+          en: readCell(rec, idxNameEn),
+        };
+        const hasAnyName = Object.values(names).some(Boolean);
+
         const rawNodesStr = idxNodes !== -1 ? String(rec[idxNodes] ?? '') : '';
         const nodes = rawNodesStr
           .split('|')
           .map((s) => s.trim())
           .filter(Boolean);
 
-        // 忽略 name 與 cad_nodes 皆為空的資料列
-        if (!rawName && nodes.length === 0) continue;
+        // 忽略所有語系名稱與 cad_nodes 皆為空的資料列
+        if (!hasAnyName && nodes.length === 0) continue;
 
-        const rawId = idxId !== -1 ? String(rec[idxId] ?? '').trim() : '';
+        const rawId = readCell(rec, idxId);
         const idText = rawId && !/^(nan|null|undefined)$/i.test(rawId)
           ? rawId
           : String(result.length + 1);
 
-        const spec = idxSpec !== -1 ? String(rec[idxSpec] ?? '').trim() : '';
-        const rawQty = idxQty !== -1 ? String(rec[idxQty] ?? '').trim() : '';
+        const spec = readCell(rec, idxSpec);
+        const rawQty = readCell(rec, idxQty);
         const qty = rawQty !== '' ? rawQty : (nodes.length > 0 ? String(nodes.length) : '');
-        const group = idxGroup !== -1 ? String(rec[idxGroup] ?? '').trim() : '';
-        const note = idxNote !== -1 ? String(rec[idxNote] ?? '').trim() : '';
+        const group = readCell(rec, idxGroup);
+        const note = readCell(rec, idxNote);
 
         result.push({
           key: `p_${result.length + 1}`,
           id: idText,
-          name: rawName,
+          names,
           spec,
           qty,
           group,
@@ -1456,15 +1648,118 @@
       return parts.length > 0;
     }
 
+    function getPartName(part, lang = currentLang) {
+      if (!part) return '';
+      const n = part.names || {};
+      return n[lang] || n.tc || n.en || n.sc || n.vi || n.th || '';
+    }
+
     function formatDisplayName(part) {
-      const base = part.name || `#${part.id}`;
-      return part.spec ? `${base}（${part.spec}）` : base;
+      const partName = getPartName(part);
+      const base = partName || `#${part.id}`;
+      if (!part.spec) return base;
+      const isCjk = currentLang === 'tc' || currentLang === 'sc';
+      return isCjk ? `${base}（${part.spec}）` : `${base} (${part.spec})`;
     }
 
     function formatCopyText(part) {
-      const nameSegment = part.spec ? `${part.name} (${part.spec})` : part.name;
+      const partName = getPartName(part);
+      const nameSegment = part.spec ? `${partName} (${part.spec})` : partName;
       const qtySegment = part.qty ? ` ×${part.qty}` : '';
       return `#${part.id} ${nameSegment}${qtySegment}`.trim();
+    }
+
+    function applyLanguageUI() {
+      document.documentElement.lang = t('htmlLang');
+      syncHeaderLangUI();
+
+      // 載入遮罩
+      const loadingTextEl = loadingOverlay?.querySelector('span');
+      if (loadingTextEl) loadingTextEl.textContent = t('loading');
+
+      // 3D 操作提示浮層
+      const helpDesktopEl = document.querySelector('#viewer-help-popover .help-desktop');
+      const helpTouchEl = document.querySelector('#viewer-help-popover .help-touch');
+      if (helpDesktopEl) helpDesktopEl.textContent = t('helpDesktop');
+      if (helpTouchEl) helpTouchEl.textContent = t('helpTouch');
+
+      // 無法讀取模型聯絡視窗
+      const fbTitle = document.getElementById('fallback-title');
+      const fbDesc = document.getElementById('fallback-desc');
+      if (fbTitle) fbTitle.textContent = t('fallbackTitle');
+      if (fbDesc) fbDesc.textContent = t('fallbackDesc');
+      const contactLabels = document.querySelectorAll('#fallback-overlay .contact-label span');
+      if (contactLabels[0]) contactLabels[0].textContent = t('phoneLabel');
+      if (contactLabels[1]) contactLabels[1].textContent = t('emailLabel');
+      if (retryLoadBtn) retryLoadBtn.textContent = t('retryLoad');
+
+      // 次導覽列按鈕文字
+      const resetSpan = subHeaderSlot.querySelector('#reset-btn span');
+      if (resetSpan) resetSpan.textContent = t('resetView');
+      const dlBtn = subHeaderSlot.querySelector('#download-pdf-btn');
+      if (dlBtn) {
+        dlBtn.setAttribute('aria-label', t('downloadPdf'));
+        dlBtn.setAttribute('title', t('downloadPdf'));
+        const dlSpan = dlBtn.querySelector('.mh-download-label');
+        if (dlSpan) dlSpan.textContent = t('downloadPdf');
+      }
+      const fadeSpan = subHeaderSlot.querySelector('#fade-btn span');
+      if (fadeSpan) fadeSpan.textContent = t('fadeOthers');
+
+      // 底部懸浮零件膠囊按鈕
+      const focusSpan = focusBtn?.querySelector('span');
+      if (focusSpan) focusSpan.textContent = t('focus');
+      if (focusBtn) focusBtn.title = t('focusTitle');
+      if (copyBtn) copyBtn.title = t('copyTitle');
+      if (copyBtnText && !copyBtn.classList.contains('copied')) {
+        copyBtnText.textContent = t('copy');
+      }
+
+      // 表格欄位標題
+      const thId = document.querySelector('#table-pane thead .col-id');
+      const thName = document.querySelector('#table-pane thead .col-name');
+      const thQty = document.querySelector('#table-pane thead .col-qty');
+      if (thId) thId.textContent = t('colId');
+      if (thName) thName.textContent = t('colName');
+      if (thQty) thQty.textContent = t('colQty');
+
+      // 群組「全部」標籤
+      const firstChip = groupStrip?.querySelector('.group-chip');
+      if (firstChip && firstChip.dataset.groupValue === '__all__') {
+        firstChip.textContent = t('allGroups');
+      }
+
+      // 即時更新所有已渲染表格列的零件名稱與規格及複製提示（保留選取與捲動位置）
+      for (const part of parts) {
+        const tr = rowMap.get(part.key);
+        if (!tr) continue;
+        const displayLabel = formatDisplayName(part);
+        const nameMain = tr.querySelector('.name-main');
+        if (nameMain) {
+          nameMain.textContent = displayLabel;
+          nameMain.title = displayLabel;
+        }
+        const rowCopyBtn = tr.querySelector('.row-copy-btn');
+        if (rowCopyBtn) {
+          rowCopyBtn.title = `${t('copyPrefix')} ${formatCopyText(part)}`;
+          rowCopyBtn.setAttribute('aria-label', `${t('copyPrefix')} ${displayLabel || part.id}`);
+        }
+      }
+
+      updatePillUI();
+      applyTableFilters();
+    }
+
+    function setLanguage(nextLang) {
+      const normalized = String(nextLang || '').toLowerCase();
+      if (!SUPPORTED_LANGS.includes(normalized) || normalized === currentLang) return;
+      currentLang = normalized;
+      try {
+        window.localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      } catch {
+        // 忽略 storage 寫入限制
+      }
+      applyLanguageUI();
     }
 
     async function copyToClipboard(text) {
@@ -1508,7 +1803,7 @@
     function flashCopyButton(btn, labelEl) {
       btn.classList.add('copied');
       if (labelEl) {
-        labelEl.textContent = '已複製';
+        labelEl.textContent = t('copied');
       } else {
         btn.innerHTML = ICON_CHECK_SVG;
       }
@@ -1516,7 +1811,7 @@
       btn._copyTimer = window.setTimeout(() => {
         btn.classList.remove('copied');
         if (labelEl) {
-          labelEl.textContent = '複製資訊';
+          labelEl.textContent = t('copy');
         } else {
           btn.innerHTML = ICON_COPY_SVG;
         }
@@ -1542,8 +1837,6 @@
       hoveredPartKey = null;
       activeGroup = null;
       fadeOthers = false;
-      searchInput.value = '';
-      searchClearBtn.classList.remove('visible');
       container.classList.remove('is-hovering');
 
       const enabled = hasValidParts();
@@ -1573,20 +1866,23 @@
         }
       }
 
-      // 若整份 CSV 所有資料列的 group 皆為空，隱藏整個群組篩選膠囊列
+      // 若整份 CSV 所有資料列的 group 皆為空，隱藏整個群組篩選膠囊列與上方控制列
       if (uniqueGroups.length === 0) {
         groupStrip.hidden = true;
+        if (tableControls) tableControls.hidden = true;
         activeGroup = null;
         return;
       }
 
+      if (tableControls) tableControls.hidden = false;
       groupStrip.hidden = false;
-      const items = [{ label: '全部', value: null }, ...uniqueGroups.map((g) => ({ label: g, value: g }))];
+      const items = [{ label: t('allGroups'), value: null }, ...uniqueGroups.map((g) => ({ label: g, value: g }))];
 
       for (const item of items) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'group-chip';
+        btn.dataset.groupValue = item.value === null ? '__all__' : item.value;
         btn.setAttribute('role', 'tab');
         const isActive = activeGroup === item.value;
         btn.classList.toggle('active', isActive);
@@ -1630,6 +1926,7 @@
 
       const frag = document.createDocumentFragment();
       for (const part of parts) {
+        const displayLabel = formatDisplayName(part);
         const tr = document.createElement('tr');
         tr.className = 'part-row';
         tr.dataset.partKey = part.key;
@@ -1650,8 +1947,8 @@
 
         const nameMain = document.createElement('span');
         nameMain.className = 'name-main';
-        nameMain.textContent = part.name;
-        nameMain.title = part.name;
+        nameMain.textContent = displayLabel;
+        nameMain.title = displayLabel;
         nameStack.appendChild(nameMain);
 
         // note 有填寫時才顯示於名稱下方，空白則不建立元素
@@ -1666,8 +1963,8 @@
         const rowCopyBtn = document.createElement('button');
         rowCopyBtn.type = 'button';
         rowCopyBtn.className = 'row-copy-btn';
-        rowCopyBtn.title = `複製 ${formatCopyText(part)}`;
-        rowCopyBtn.setAttribute('aria-label', `複製 ${part.name || part.id} 資訊`);
+        rowCopyBtn.title = `${t('copyPrefix')} ${formatCopyText(part)}`;
+        rowCopyBtn.setAttribute('aria-label', `${t('copyPrefix')} ${displayLabel || part.id}`);
         rowCopyBtn.innerHTML = ICON_COPY_SVG;
         rowCopyBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
@@ -1678,17 +1975,11 @@
         nameInner.append(nameStack, rowCopyBtn);
         tdName.appendChild(nameInner);
 
-        // spec 空白直接留空，絕不填寫 "-" / "無" / "N/A"
-        const tdSpec = document.createElement('td');
-        tdSpec.className = 'col-spec';
-        tdSpec.textContent = part.spec;
-        if (part.spec) tdSpec.title = part.spec;
-
         const tdQty = document.createElement('td');
         tdQty.className = 'col-qty';
         tdQty.textContent = part.qty;
 
-        tr.append(tdId, tdName, tdSpec, tdQty);
+        tr.append(tdId, tdName, tdQty);
 
         tr.addEventListener('click', (e) => {
           if (e.detail >= 2) {
@@ -1728,24 +2019,13 @@
 
       if (!hasValidParts()) return;
 
-      const q = searchInput.value.trim().toLowerCase().replace(/^#/, '');
       let visibleCount = 0;
 
       for (const part of parts) {
         const tr = rowMap.get(part.key);
         if (!tr) continue;
 
-        const matchGroup = activeGroup === null || part.group === activeGroup;
-        // 搜尋範圍僅限客戶可見欄位，嚴格排除 drawing_no 與 cad_nodes
-        const matchQuery =
-          !q ||
-          part.id.toLowerCase().includes(q) ||
-          part.name.toLowerCase().includes(q) ||
-          part.spec.toLowerCase().includes(q) ||
-          part.group.toLowerCase().includes(q) ||
-          part.note.toLowerCase().includes(q);
-
-        const visible = matchGroup && matchQuery;
+        const visible = activeGroup === null || part.group === activeGroup;
         tr.hidden = !visible;
         if (visible) visibleCount += 1;
       }
@@ -1754,24 +2034,12 @@
         const emptyTr = document.createElement('tr');
         emptyTr.className = 'table-empty-row';
         const td = document.createElement('td');
-        td.colSpan = 4;
-        td.textContent = '找不到符合條件的零件';
+        td.colSpan = 3;
+        td.textContent = t('emptySearch');
         emptyTr.appendChild(td);
         tbody.appendChild(emptyTr);
       }
     }
-
-    searchInput.addEventListener('input', () => {
-      searchClearBtn.classList.toggle('visible', searchInput.value.length > 0);
-      applyTableFilters();
-    });
-
-    searchClearBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      searchClearBtn.classList.remove('visible');
-      applyTableFilters();
-      searchInput.focus();
-    });
 
     // =========================================================================
     // Three.js 場景、燈光與渲染器設定
@@ -2519,7 +2787,7 @@
 
       if (selectedPartKey === null) {
         pillBar.classList.remove('active');
-        pillLabel.textContent = CONFIG.IDLE_PROMPT;
+        pillLabel.textContent = t('idlePrompt') || CONFIG.IDLE_PROMPT;
         pillNote.textContent = '';
         pillNote.hidden = true;
         return;
@@ -2544,7 +2812,7 @@
 
       clearTimeout(copyBtn._copyTimer);
       copyBtn.classList.remove('copied');
-      copyBtnText.textContent = '複製資訊';
+      copyBtnText.textContent = t('copy');
     }
 
     function clearSelection() {
@@ -2564,16 +2832,12 @@
       }
       selectedPartKey = part.key;
 
-      // 若點選的零件不在目前搜尋／群組篩選中，自動切換讓對應列可見
+      // 若點選的零件不在目前群組篩選中，自動切換讓對應列可見
       const targetRow = rowMap.get(part.key);
       if (shouldScrollTable && targetRow && targetRow.hidden) {
         if (activeGroup !== null && part.group !== activeGroup) {
           activeGroup = null;
           updateGroupChipStates();
-        }
-        if (searchInput.value.trim()) {
-          searchInput.value = '';
-          searchClearBtn.classList.remove('visible');
         }
         applyTableFilters();
       }
@@ -3172,10 +3436,6 @@
       if (e.key === 'Escape') {
         if (viewerHelp?.classList.contains('open')) {
           setHelpOpen(false);
-        } else if (document.activeElement === searchInput && searchInput.value) {
-          searchInput.value = '';
-          searchClearBtn.classList.remove('visible');
-          applyTableFilters();
         } else if (selectedPartKey !== null) {
           clearSelection();
         }
@@ -3185,8 +3445,12 @@
     // =========================================================================
     // 啟動初始化（並行載入共用導覽列、次導覽列、3D 模型與同檔名 CSV）
     // =========================================================================
+    applyLanguageUI();
+
     Promise.all([
-      loadPartial(CONFIG.HEADER_URL, headerSlot),
+      loadPartial(CONFIG.HEADER_URL, headerSlot).then((ok) => {
+        if (ok) bindHeaderControls();
+      }),
       loadPartial(CONFIG.SUB_HEADER_URL, subHeaderSlot).then((ok) => {
         if (ok) bindSubHeaderControls();
       }),
