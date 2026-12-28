@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>主軸組件 3D 檢視</title>
-  <meta name="description" content="茗暉機械操作手冊 — 3D 零件爆炸分解圖與規格互動檢視網頁。" />
-  <meta property="og:title" content="主軸組件 3D 檢視" />
-  <meta property="og:description" content="茗暉機械操作手冊 — 3D 零件爆炸分解圖與規格互動檢視網頁。" />
+  <title>茗暉機械｜技術支援中心</title>
+  <meta name="description" content="茗暉機械線上技術服務入口，整理設備相關資訊，提供清楚可靠的服務支援。" />
+  <meta property="og:title" content="茗暉機械｜技術支援中心" />
+  <meta property="og:description" content="茗暉機械線上技術服務入口，整理設備相關資訊，提供清楚可靠的服務支援。" />
   <meta property="og:type" content="website" />
   <style>
     :root {
@@ -262,17 +262,6 @@
       }
     }
 
-    #viewer-pane.drag-active::after {
-      content: "";
-      position: absolute;
-      inset: 14px;
-      border: 2px dashed var(--accent);
-      border-radius: 20px;
-      background: rgba(0, 113, 227, 0.04);
-      pointer-events: none;
-      z-index: 16;
-    }
-
     /* ── Loading Overlay ── */
     .viewer-loading {
       position: absolute;
@@ -310,7 +299,7 @@
       to { transform: rotate(360deg); }
     }
 
-    /* ── Local File Fallback Overlay (Shown ONLY if default model fails) ── */
+    /* ── Contact Support Fallback Overlay (Shown when model fails to load) ── */
     .fallback-overlay {
       position: absolute;
       inset: 0;
@@ -327,19 +316,13 @@
 
     .fallback-card {
       width: 100%;
-      max-width: 392px;
+      max-width: 380px;
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-radius: 20px;
-      padding: 28px 24px;
+      padding: 28px 24px 24px;
       text-align: center;
       box-shadow: var(--shadow-card);
-      transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
-    }
-
-    #viewer-pane.drag-active .fallback-card {
-      border-color: var(--accent);
-      background: #f9fcff;
     }
 
     .fallback-icon {
@@ -360,7 +343,7 @@
     }
 
     .fallback-title {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 600;
       color: var(--ink-primary);
       margin-bottom: 6px;
@@ -368,27 +351,57 @@
 
     .fallback-desc {
       font-size: 13px;
-      line-height: 1.55;
+      line-height: 1.6;
       color: var(--ink-secondary);
       margin-bottom: 18px;
     }
 
-    .fallback-hint {
-      margin-top: 12px;
-      font-size: 12px;
-      line-height: 1.5;
+    .contact-list {
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      padding: 4px 14px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      font-size: 13px;
+    }
+
+    .contact-row + .contact-row {
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .contact-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .contact-label svg {
+      width: 14px;
+      height: 14px;
       color: var(--ink-tertiary);
     }
 
-    .fallback-error {
-      margin-top: 10px;
-      font-size: 12px;
-      color: #c92a2a;
-      display: none;
+    .contact-link {
+      color: var(--accent);
+      font-weight: 500;
+      text-decoration: none;
+      word-break: break-all;
+      text-align: right;
     }
 
-    .fallback-error.visible {
-      display: block;
+    .contact-link:hover {
+      text-decoration: underline;
     }
 
     /* ── Bottom Floating Part Capsule ── */
@@ -952,21 +965,39 @@
         <span>載入模型中…</span>
       </div>
 
-      <div class="fallback-overlay" id="fallback-overlay">
+      <div class="fallback-overlay" id="fallback-overlay" role="alertdialog" aria-labelledby="fallback-title" aria-describedby="fallback-desc">
         <div class="fallback-card">
           <div class="fallback-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-              <polyline points="3.29 7 12 12 20.71 7"></polyline>
-              <line x1="12" y1="22" x2="12" y2="12"></line>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
             </svg>
           </div>
-          <p class="fallback-title">選取或拖曳本機 3D 檔案預覽</p>
-          <p class="fallback-desc">未偵測到預設模型檔，可從本機選取或拖曳 .glb / .gltf（可一併附帶 .bin 與選配 .csv）檢視。</p>
-          <button type="button" class="btn-capsule btn-primary" id="select-file-btn">選擇本機檔案</button>
-          <input type="file" id="file-input" accept=".glb,.gltf,.bin,.csv,image/*" multiple hidden />
-          <p class="fallback-hint">若有對應零件表 .csv 可一起選取；未附帶 .csv 時將以滿版純淨 3D 模式顯示</p>
-          <p class="fallback-error" id="fallback-error"></p>
+          <p class="fallback-title" id="fallback-title">檔案載入失敗</p>
+          <p class="fallback-desc" id="fallback-desc">檔案目前無法載入，如需協助請與本公司聯繫。</p>
+          <div class="contact-list">
+            <div class="contact-row">
+              <span class="contact-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+                <span>公司電話</span>
+              </span>
+              <a class="contact-link" href="tel:0425234658">04-25234658</a>
+            </div>
+            <div class="contact-row">
+              <span class="contact-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                <span>電子郵件</span>
+              </span>
+              <a class="contact-link" href="mailto:amhmhing@ms62.hinet.net">amhmhing@ms62.hinet.net</a>
+            </div>
+          </div>
+          <button type="button" class="btn-capsule btn-primary" id="retry-load-btn">重新載入</button>
         </div>
       </div>
 
@@ -1044,11 +1075,12 @@
     // =========================================================================
     const CONFIG = {
       PAGE_TITLE: '茗暉機械｜TS208 主軸組件 3D 零件檢視',
-      MODEL_URL: './TS208-Spindle.gltf',                // 預設 3D 模型路徑（相容 .gltf 與 .glb）
-      CSV_URL: null,                                    // 預設 null：自動讀取同資料夾、同檔名的 .csv；有值時手動覆蓋
-      MODEL_ROTATION_X: Math.PI / 2,                    // 轉正座標軸，確保主軸維持水平
-      HEADER_URL: '../header.html',                     // 全站共用主導覽列（自動解析 logo/logo.svg）
-      SUB_HEADER_URL: './sub-header.html',              // TS208 專用次導覽列
+      MODEL_URL: './TS208-Spindle.gltf', // 預設 3D 模型路徑（相容 .gltf 與 .glb）
+      CSV_URL: null,                                  // 預設 null：自動讀取同資料夾、同檔名的 .csv；有值時手動覆蓋
+      PDF_URL: null,                                  // 預設 null：依目前網頁檔名自動對應同名 .pdf（例如 UpperRoller.html -> ./UpperRoller.pdf）
+      MODEL_ROTATION_X: Math.PI / 2,                  // 轉正座標軸，確保主軸維持水平
+      HEADER_URL: '../header.html',                    // 全站共用主導覽列（自動解析 logo/logo.svg）
+      SUB_HEADER_URL: './sub-header.html',// TS208 專用次導覽列
       CURRENT_ASSEMBLY_PAGE: 'spindle.html',
       IDLE_PROMPT: '點選零件查看名稱',
       ACCENT_HEX: 0x0071e3,
@@ -1071,6 +1103,34 @@
       return '';
     }
 
+    /**
+     * 取得目前組件頁面檔名（優先使用實際網址檔名，首頁預覽時退回 CONFIG.CURRENT_ASSEMBLY_PAGE）
+     */
+    function getCurrentPageFile() {
+      let rawName = '';
+      try {
+        rawName = decodeURIComponent(window.location.pathname.split('/').pop() || '');
+      } catch {
+        rawName = window.location.pathname.split('/').pop() || '';
+      }
+      if (rawName && rawName.toLowerCase() !== 'index.html') {
+        return rawName;
+      }
+      return CONFIG.CURRENT_ASSEMBLY_PAGE || 'spindle.html';
+    }
+
+    /**
+     * 依目前網頁檔名自動推導同資料夾同名 .pdf（如 spindle.html -> ./spindle.pdf、UpperRoller.html -> ./UpperRoller.pdf）
+     */
+    function resolvePdfUrl(overridePdfUrl) {
+      if (typeof overridePdfUrl === 'string' && overridePdfUrl.trim() !== '') {
+        return overridePdfUrl.trim();
+      }
+      const pageFile = getCurrentPageFile();
+      const stem = pageFile.replace(/\.html?$/i, '').trim();
+      return stem ? `./${stem}.pdf` : '';
+    }
+
     // =========================================================================
     // DOM 參照與頁面標題初始化
     // =========================================================================
@@ -1083,9 +1143,7 @@
     const container = document.getElementById('viewport');
     const loadingOverlay = document.getElementById('loading-overlay');
     const fallbackOverlay = document.getElementById('fallback-overlay');
-    const fallbackError = document.getElementById('fallback-error');
-    const selectFileBtn = document.getElementById('select-file-btn');
-    const fileInput = document.getElementById('file-input');
+    const retryLoadBtn = document.getElementById('retry-load-btn');
 
     const pillBar = document.getElementById('part-pill-bar');
 
@@ -1122,6 +1180,18 @@
         resetBtn.addEventListener('click', resetView);
       }
 
+      const downloadPdfBtn = subHeaderSlot.querySelector('#download-pdf-btn');
+      if (downloadPdfBtn) {
+        const pdfUrl = resolvePdfUrl(CONFIG.PDF_URL);
+        if (pdfUrl) {
+          downloadPdfBtn.setAttribute('href', pdfUrl);
+          const pdfFileName = pdfUrl.split('/').pop()?.split(/[?#]/)[0] || '';
+          if (pdfFileName) {
+            downloadPdfBtn.setAttribute('download', pdfFileName);
+          }
+        }
+      }
+
       const fadeBtn = subHeaderSlot.querySelector('#fade-btn');
       if (fadeBtn) {
         fadeBtn.addEventListener('click', () => {
@@ -1141,8 +1211,8 @@
 
       if (!dropdown || !trigger || items.length === 0) return;
 
-      const pathFile = window.location.pathname.split('/').pop();
-      const currentValue = CONFIG.CURRENT_ASSEMBLY_PAGE || pathFile || 'spindle.html';
+      const pageFile = getCurrentPageFile();
+      const currentValue = /\.html?$/i.test(pageFile) ? pageFile : `${pageFile}.html`;
 
       items.forEach((item) => {
         const isCurrent = item.dataset.href === currentValue;
@@ -1379,8 +1449,6 @@
     let hoveredPartKey = null;
     let activeGroup = null; // null 表示「全部」
     let fadeOthers = false;
-    let activeBlobUrls = [];
-    let pendingLocalFiles = new Map();
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -2562,21 +2630,8 @@
     }
 
     // =========================================================================
-    // 模型載入、資源清理與本機拖曳預覽防呆（含選配 .csv）
+    // 模型載入與資源清理
     // =========================================================================
-    function revokeActiveBlobs() {
-      for (const url of activeBlobUrls) URL.revokeObjectURL(url);
-      activeBlobUrls = [];
-    }
-
-    function safeDecodeURI(str) {
-      try {
-        return decodeURIComponent(str);
-      } catch {
-        return str;
-      }
-    }
-
     function disposeCurrentModel() {
       stopAllCameraMotion();
       pivotIndicator.hide(true);
@@ -2645,20 +2700,13 @@
 
       loadingOverlay.classList.add('hidden');
       fallbackOverlay.classList.remove('visible');
-      fallbackError.classList.remove('visible');
 
       frameModel(loadedRoot, true);
     }
 
-    function showFallback(errorMessage = '') {
+    function showContactFallback() {
       loadingOverlay.classList.add('hidden');
       fallbackOverlay.classList.add('visible');
-      if (errorMessage) {
-        fallbackError.textContent = errorMessage;
-        fallbackError.classList.add('visible');
-      } else {
-        fallbackError.classList.remove('visible');
-      }
     }
 
     async function loadDefaultBundle() {
@@ -2686,176 +2734,14 @@
       if (modelResult.ok) {
         mountModel(modelResult.gltf);
       } else {
-        console.warn('[3D 模型] 預設模型載入失敗，已顯示本機檔案預覽面板。', modelResult.err);
-        showFallback();
+        console.warn('[3D 模型] 無法讀取模型檔案，已顯示聯絡本公司提示視窗。', modelResult.err);
+        showContactFallback();
       }
     }
 
-    async function detectMissingGltfExternals(gltfFile, fileMap) {
-      if (!/\.gltf$/i.test(gltfFile.name)) return [];
-      try {
-        const json = JSON.parse(await gltfFile.text());
-        const uris = [];
-        for (const buf of json.buffers || []) {
-          if (buf.uri && !buf.uri.startsWith('data:')) uris.push(buf.uri);
-        }
-        for (const img of json.images || []) {
-          if (img.uri && !img.uri.startsWith('data:')) uris.push(img.uri);
-        }
-        const missing = [];
-        for (const rawUri of uris) {
-          const decoded = safeDecodeURI(rawUri.split('?')[0].split('#')[0]);
-          const base = decoded.split('/').pop();
-          if (base && !fileMap.has(base) && !fileMap.has(base.toLowerCase())) {
-            missing.push(base);
-          }
-        }
-        return Array.from(new Set(missing));
-      } catch {
-        return [];
-      }
+    if (retryLoadBtn) {
+      retryLoadBtn.addEventListener('click', loadDefaultBundle);
     }
-
-    async function loadLocalFiles(fileList) {
-      const incoming = Array.from(fileList || []);
-      if (incoming.length === 0) return;
-
-      // 若已載入模型且使用者單獨拖曳一個 .csv 檔，直接套用該 CSV
-      if (modelLoaded && incoming.length === 1 && /\.csv$/i.test(incoming[0].name)) {
-        try {
-          const text = await incoming[0].text();
-          applyPartsData(parsePartsFromCsv(text));
-        } catch (err) {
-          console.warn('[零件表] 讀取本機 CSV 失敗。', err);
-          applyPartsData([]);
-        }
-        return;
-      }
-
-      const hasMainInIncoming = incoming.some((f) => /\.(glb|gltf)$/i.test(f.name));
-      if (hasMainInIncoming) {
-        pendingLocalFiles.clear();
-      }
-      for (const f of incoming) {
-        pendingLocalFiles.set(f.name, f);
-        pendingLocalFiles.set(f.name.toLowerCase(), f);
-      }
-
-      const uniqueFiles = Array.from(new Set(pendingLocalFiles.values()));
-      const mainFile = uniqueFiles.find((f) => /\.(glb|gltf)$/i.test(f.name));
-      if (!mainFile) {
-        showFallback('請選取副檔名為 .glb 或 .gltf 的 3D 模型檔案');
-        return;
-      }
-
-      const missing = await detectMissingGltfExternals(mainFile, pendingLocalFiles);
-      if (missing.length > 0) {
-        showFallback(`缺少外部資源：${missing.join('、')}，請一併選取或補選對應檔案`);
-        return;
-      }
-
-      // 檢查是否有同時附帶 .csv（優先匹配同檔名 .csv，其次取任一附帶的 .csv）
-      const modelStem = mainFile.name.replace(/\.(glb|gltf)$/i, '').toLowerCase();
-      const csvFiles = uniqueFiles.filter((f) => /\.csv$/i.test(f.name));
-      const matchedCsvFile =
-        csvFiles.find((f) => f.name.replace(/\.csv$/i, '').toLowerCase() === modelStem) ||
-        csvFiles[0] ||
-        null;
-
-      let localParts = [];
-      if (matchedCsvFile) {
-        try {
-          const csvText = await matchedCsvFile.text();
-          localParts = parsePartsFromCsv(csvText);
-        } catch (err) {
-          console.warn('[零件表] 解析本機 CSV 失敗，將以純 3D 模式顯示。', err);
-          localParts = [];
-        }
-      }
-
-      loadingOverlay.classList.remove('hidden');
-      fallbackError.classList.remove('visible');
-
-      revokeActiveBlobs();
-      const blobMap = new Map();
-      const knownBlobUrls = new Set();
-      for (const file of uniqueFiles) {
-        const url = URL.createObjectURL(file);
-        activeBlobUrls.push(url);
-        knownBlobUrls.add(url);
-        blobMap.set(file.name, url);
-        blobMap.set(file.name.toLowerCase(), url);
-      }
-
-      const mainUrl = blobMap.get(mainFile.name);
-      const manager = new THREE.LoadingManager();
-      manager.setURLModifier((url) => {
-        if (knownBlobUrls.has(url) || url.startsWith('data:')) {
-          return url;
-        }
-        const clean = safeDecodeURI(url.split('?')[0].split('#')[0]);
-        const base = clean.split('/').pop();
-        return blobMap.get(base) || blobMap.get(base?.toLowerCase()) || url;
-      });
-
-      new GLTFLoader(manager).load(
-        mainUrl,
-        (gltf) => {
-          applyPartsData(localParts);
-          mountModel(gltf);
-          pendingLocalFiles.clear();
-        },
-        undefined,
-        (err) => {
-          console.warn('[3D 模型] 本機檔案載入失敗。', err);
-          revokeActiveBlobs();
-          showFallback('模型載入失敗，請確認 .gltf 與對應的 .bin 檔案皆已選取');
-        }
-      );
-    }
-
-    selectFileBtn.addEventListener('click', () => {
-      fileInput.value = '';
-      fileInput.click();
-    });
-
-    fileInput.addEventListener('change', (e) => {
-      if (e.target.files?.length) {
-        loadLocalFiles(e.target.files);
-      }
-    });
-
-    let dragCounter = 0;
-    viewerPane.addEventListener('dragenter', (e) => {
-      if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
-      e.preventDefault();
-      dragCounter += 1;
-      viewerPane.classList.add('drag-active');
-    });
-
-    viewerPane.addEventListener('dragover', (e) => {
-      if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'copy';
-    });
-
-    viewerPane.addEventListener('dragleave', (e) => {
-      if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
-      e.preventDefault();
-      dragCounter = Math.max(0, dragCounter - 1);
-      if (dragCounter === 0) viewerPane.classList.remove('drag-active');
-    });
-
-    viewerPane.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dragCounter = 0;
-      viewerPane.classList.remove('drag-active');
-      if (e.dataTransfer?.files?.length) {
-        loadLocalFiles(e.dataTransfer.files);
-      }
-    });
-
-    window.addEventListener('beforeunload', revokeActiveBlobs);
 
     // =========================================================================
     // 3D 鏡頭互動（滑鼠／觸控）＋ 零件點選、雙擊聚焦與 Hover 預覽
