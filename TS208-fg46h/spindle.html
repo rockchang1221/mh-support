@@ -77,7 +77,7 @@
     .slot-subheader {
       position: relative;
       flex-shrink: 0;
-      min-height: 46px;
+      min-height: 38px;
       background: #fbfbfd;
       z-index: 25;
     }
@@ -151,12 +151,115 @@
       cursor: grab;
     }
 
+    #viewport.is-hovering {
+      cursor: pointer;
+    }
+
     #viewport.is-dragging {
       cursor: grabbing;
     }
 
-    #viewport.is-hovering {
+    #viewport.is-panning {
+      cursor: move;
+    }
+
+    /* ── Subtle Camera Help Button & Floating Popover ── */
+    .viewer-help {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 11;
+    }
+
+    .viewer-help-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.09);
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
+      transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .viewer-help-btn:hover,
+    .viewer-help.open .viewer-help-btn {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--ink-primary);
+      border-color: rgba(0, 113, 227, 0.28);
+    }
+
+    .viewer-help-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .viewer-help-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.16s var(--ease-out), transform 0.16s var(--ease-out), visibility 0.16s;
+    }
+
+    .viewer-help-popover .help-touch {
+      display: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .viewer-help:hover .viewer-help-popover,
+      .viewer-help:focus-within .viewer-help-popover {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+    }
+
+    .viewer-help.open .viewer-help-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .viewer-help-popover {
+        white-space: normal;
+        width: max-content;
+        max-width: calc(100vw - 28px);
+      }
+
+      .viewer-help-popover .help-desktop {
+        display: none;
+      }
+
+      .viewer-help-popover .help-touch {
+        display: inline;
+      }
     }
 
     #viewer-pane.drag-active::after {
@@ -722,7 +825,7 @@
       }
 
       .slot-subheader {
-        min-height: 44px;
+        min-height: 36px;
       }
 
       .btn-capsule {
@@ -836,6 +939,14 @@
     <section id="viewer-pane" aria-label="3D 零件檢視區">
       <div id="viewport"></div>
 
+      <div class="viewer-help" id="viewer-help">
+        <button type="button" class="viewer-help-btn" id="viewer-help-btn" aria-label="3D 操作說明" aria-expanded="false" aria-controls="viewer-help-popover">?</button>
+        <div class="viewer-help-popover" id="viewer-help-popover" role="tooltip">
+          <span class="help-desktop">左鍵／中鍵：旋轉｜右鍵／Shift+左鍵：平移｜滾輪：游標縮放｜雙擊：聚焦零件</span>
+          <span class="help-touch">單指拖曳：旋轉｜雙指開合／拖曳：縮放與平移｜雙擊：聚焦零件</span>
+        </div>
+      </div>
+
       <div class="viewer-loading" id="loading-overlay" aria-live="polite">
         <div class="spinner" aria-hidden="true"></div>
         <span>載入模型中…</span>
@@ -925,7 +1036,6 @@
 
   <script type="module">
     import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -934,11 +1044,11 @@
     // =========================================================================
     const CONFIG = {
       PAGE_TITLE: '茗暉機械｜TS208 主軸組件 3D 零件檢視',
-      MODEL_URL: 'TS208-Spindle.gltf', // 預設 3D 模型路徑（相容 .gltf 與 .glb）
-      CSV_URL: null,                                  // 預設 null：自動讀取同資料夾、同檔名的 .csv；有值時手動覆蓋
-      MODEL_ROTATION_X: Math.PI / 2,                  // 轉正座標軸，確保主軸維持水平
-      HEADER_URL: '../header.html',                    // 全站共用主導覽列（自動解析 logo/logo.svg）
-      SUB_HEADER_URL: 'sub-header.html',// TS208 專用次導覽列
+      MODEL_URL: './TS208-Spindle.gltf',                // 預設 3D 模型路徑（相容 .gltf 與 .glb）
+      CSV_URL: null,                                    // 預設 null：自動讀取同資料夾、同檔名的 .csv；有值時手動覆蓋
+      MODEL_ROTATION_X: Math.PI / 2,                    // 轉正座標軸，確保主軸維持水平
+      HEADER_URL: '../header.html',                     // 全站共用主導覽列（自動解析 logo/logo.svg）
+      SUB_HEADER_URL: './sub-header.html',              // TS208 專用次導覽列
       CURRENT_ASSEMBLY_PAGE: 'spindle.html',
       IDLE_PROMPT: '點選零件查看名稱',
       ACCENT_HEX: 0x0071e3,
@@ -1670,17 +1780,151 @@
       side: THREE.DoubleSide,
     });
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = !isSoftwareGl;
-    controls.dampingFactor = 0.07;
-    controls.rotateSpeed = 0.85;
-    controls.zoomSpeed = 1.0;
-    controls.panSpeed = 0.85;
-    controls.screenSpacePanning = true;
+    // =========================================================================
+    // SolidWorks 風格 CAD 相機控制（游標中心旋轉、游標中心縮放、螢幕平面平移）
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
 
-    // =========================================================================
-    // 相機取景、聚焦與平滑動畫（按需渲染）
-    // =========================================================================
+    const _box = new THREE.Box3();
+    const _size = new THREE.Vector3();
+    const _center = new THREE.Vector3();
+    const _dir = new THREE.Vector3();
+    const _right = new THREE.Vector3();
+    const _up = new THREE.Vector3();
+    const _worldUp = new THREE.Vector3(0, 1, 0);
+    const _viewDir = new THREE.Vector3();
+    const _camRight = new THREE.Vector3();
+    const _camUp = new THREE.Vector3();
+    const _backVec = new THREE.Vector3();
+    const _offset = new THREE.Vector3();
+    const _panDelta = new THREE.Vector3();
+    const _planeHit = new THREE.Vector3();
+    const _virtualPlane = new THREE.Plane();
+    const _qYaw = new THREE.Quaternion();
+    const _qPitch = new THREE.Quaternion();
+    const _qTotal = new THREE.Quaternion();
+
+    const MIN_POLAR = 0.05;
+    const MAX_POLAR = Math.PI - 0.05;
+    const ORBIT_RAD_PER_PX = 0.0056;
+
+    const controls = {
+      target: new THREE.Vector3(),
+      minDistance: 0.05,
+      maxDistance: 50,
+      update() {
+        camera.up.copy(_worldUp);
+        camera.lookAt(this.target);
+        camera.updateMatrixWorld();
+      },
+    };
+
+    // 極簡半透明旋轉中心指示點（直接掛在 scene 下，不納入 loadedRoot 與 Raycast）
+    function createPivotSpriteTexture() {
+      const size = 64;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const cx = size / 2;
+      const cy = size / 2;
+
+      // 細緻白色外緣光暈，確保深色膠輪與淺灰背景皆清晰
+      ctx.beginPath();
+      ctx.arc(cx, cy, 21, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 4.5;
+      ctx.stroke();
+
+      // 主題藍半透明圓環
+      ctx.beginPath();
+      ctx.arc(cx, cy, 21, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(0, 113, 227, 0.85)';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      // 中心微圓點
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 113, 227, 0.92)';
+      ctx.fill();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const pivotMaterial = new THREE.SpriteMaterial({
+      map: createPivotSpriteTexture(),
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const pivotSprite = new THREE.Sprite(pivotMaterial);
+    pivotSprite.visible = false;
+    pivotSprite.renderOrder = 999;
+    scene.add(pivotSprite);
+
+    const pivotIndicator = {
+      active: false,
+      opacity: 0,
+      targetOpacity: 0,
+      lastTime: 0,
+      show(point) {
+        pivotSprite.position.copy(point);
+        pivotSprite.visible = true;
+        this.active = true;
+        this.targetOpacity = 0.82;
+        this.lastTime = performance.now();
+        requestRender();
+      },
+      hide(instant = false) {
+        this.active = false;
+        this.targetOpacity = 0;
+        if (instant || prefersReducedMotion || this.opacity <= 0.001) {
+          this.opacity = 0;
+          pivotMaterial.opacity = 0;
+          pivotSprite.visible = false;
+        } else {
+          this.lastTime = performance.now();
+          requestRender();
+        }
+      },
+      update(now) {
+        const dt = Math.min(Math.max((now - this.lastTime) / 1000, 0.001), 0.05);
+        this.lastTime = now;
+
+        const speed = this.targetOpacity > this.opacity ? 26 : 16;
+        const alpha = 1 - Math.exp(-speed * dt);
+        this.opacity += (this.targetOpacity - this.opacity) * alpha;
+
+        if (this.opacity < 0.008 && this.targetOpacity === 0) {
+          this.opacity = 0;
+          pivotMaterial.opacity = 0;
+          pivotSprite.visible = false;
+          return false;
+        }
+
+        pivotMaterial.opacity = this.opacity;
+        pivotSprite.visible = true;
+
+        // 依距離動態縮放，使指示點在螢幕上維持約 18px 精巧視覺尺寸
+        const h = Math.max(renderer.domElement.clientHeight, 1);
+        _viewDir.subVectors(controls.target, camera.position).normalize();
+        const depth = Math.max(
+          _offset.subVectors(pivotSprite.position, camera.position).dot(_viewDir),
+          camera.near * 2
+        );
+        const worldHeightAtDepth = 2 * depth * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+        const worldSize = (worldHeightAtDepth / h) * 18;
+        pivotSprite.scale.set(worldSize, worldSize, 1);
+
+        return Math.abs(this.targetOpacity - this.opacity) > 0.008;
+      },
+    };
+
     const defaultCamPos = new THREE.Vector3(1, 0.5, 1);
     const defaultTarget = new THREE.Vector3();
 
@@ -1691,26 +1935,206 @@
       lastTime: 0,
     };
 
-    const _box = new THREE.Box3();
-    const _size = new THREE.Vector3();
-    const _center = new THREE.Vector3();
-    const _dir = new THREE.Vector3();
-    const _right = new THREE.Vector3();
-    const _up = new THREE.Vector3();
-    const _worldUp = new THREE.Vector3(0, 1, 0);
-    const _prevCamPos = new THREE.Vector3();
-    const _prevTarget = new THREE.Vector3();
+    const orbitInertia = {
+      active: false,
+      velYaw: 0,
+      velPitch: 0,
+      pivot: new THREE.Vector3(),
+      lastTime: 0,
+    };
+
+    function clearOrbitInertia() {
+      orbitInertia.active = false;
+      orbitInertia.velYaw = 0;
+      orbitInertia.velPitch = 0;
+    }
 
     function cancelCameraTransition() {
       camAnim.active = false;
     }
 
-    controls.addEventListener('start', cancelCameraTransition);
-    controls.addEventListener('change', () => requestRender());
+    function stopAllCameraMotion() {
+      cancelCameraTransition();
+      clearOrbitInertia();
+    }
+
+    function getCameraDistanceBounds() {
+      const minDist = Math.max(modelMaxDim * 0.04, camera.near * 6);
+      const maxDist = Math.max(modelMaxDim * 10, minDist * 20);
+      return { minDist, maxDist };
+    }
+
+    function isMeshVisibleInScene(mesh) {
+      let cur = mesh;
+      while (cur) {
+        if (!cur.visible) return false;
+        cur = cur.parent;
+      }
+      return true;
+    }
+
+    function getCameraAxes() {
+      _viewDir.subVectors(controls.target, camera.position);
+      if (_viewDir.lengthSq() < 1e-12) {
+        _viewDir.set(0, 0, -1);
+      } else {
+        _viewDir.normalize();
+      }
+      _camRight.crossVectors(_viewDir, _worldUp);
+      if (_camRight.lengthSq() < 1e-8) {
+        _camRight.set(1, 0, 0);
+      } else {
+        _camRight.normalize();
+      }
+      _camUp.crossVectors(_camRight, _viewDir).normalize();
+    }
+
+    /**
+     * 計算游標所在處的 3D 支點（pivot）：
+     * 1. 優先對目前「可見」的模型網格進行 Raycast，命中則回傳 hit.point
+     * 2. 點擊空白背景時，改取「過 controls.target 且垂直於相機視線的虛擬平面」交點
+     * 3. 若交點過遠或無效，安全退回 controls.target
+     */
+    function computeCursorPivot(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) {
+        return { point: controls.target.clone(), hitModel: false };
+      }
+
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      if (modelLoaded && allModelMeshes.length > 0) {
+        const visibleMeshes = allModelMeshes.filter(isMeshVisibleInScene);
+        if (visibleMeshes.length > 0) {
+          const hits = raycaster.intersectObjects(visibleMeshes, false);
+          if (hits.length > 0) {
+            return { point: hits[0].point.clone(), hitModel: true };
+          }
+        }
+      }
+
+      getCameraAxes();
+      _virtualPlane.setFromNormalAndCoplanarPoint(_viewDir, controls.target);
+      if (raycaster.ray.intersectPlane(_virtualPlane, _planeHit)) {
+        const distFromTarget = _planeHit.distanceTo(controls.target);
+        const camToTargetDist = camera.position.distanceTo(controls.target);
+        const maxPlaneRadius = Math.max(modelMaxDim * 4, camToTargetDist * 3);
+        const depth = _offset.subVectors(_planeHit, camera.position).dot(_viewDir);
+        if (Number.isFinite(distFromTarget) && distFromTarget <= maxPlaneRadius && depth > camera.near * 2) {
+          return { point: _planeHit.clone(), hitModel: false };
+        }
+      }
+
+      return { point: controls.target.clone(), hitModel: false };
+    }
+
+    /**
+     * 繞指定 pivot 進行剛體旋轉（同時旋轉 camera.position 與 controls.target）
+     * 不會跳動、不改變與支點的相對位置，並限制上下極角避免翻轉
+     */
+    function applyOrbitDelta(dYaw, dPitch, pivot, shouldRender = true) {
+      if (Math.abs(dYaw) < 1e-7 && Math.abs(dPitch) < 1e-7) return;
+
+      _backVec.subVectors(camera.position, controls.target);
+      if (_backVec.lengthSq() < 1e-12) return;
+      _backVec.normalize();
+
+      const currentPhi = Math.acos(THREE.MathUtils.clamp(_backVec.y, -1, 1));
+      const nextPhi = THREE.MathUtils.clamp(currentPhi + dPitch, MIN_POLAR, MAX_POLAR);
+      const clampedPitch = nextPhi - currentPhi;
+
+      getCameraAxes();
+      _qYaw.setFromAxisAngle(_worldUp, dYaw);
+      _qPitch.setFromAxisAngle(_camRight, clampedPitch);
+      _qTotal.multiplyQuaternions(_qYaw, _qPitch);
+
+      _offset.subVectors(camera.position, pivot).applyQuaternion(_qTotal);
+      camera.position.copy(pivot).add(_offset);
+
+      _offset.subVectors(controls.target, pivot).applyQuaternion(_qTotal);
+      controls.target.copy(pivot).add(_offset);
+
+      controls.update();
+      if (shouldRender) requestRender();
+    }
+
+    /**
+     * 螢幕平面平移（與螢幕平行、依支點深度 1:1 對應游標位移）
+     */
+    function applyScreenPan(dx, dy, depth) {
+      if (Math.abs(dx) < 1e-4 && Math.abs(dy) < 1e-4) return;
+      const h = Math.max(renderer.domElement.clientHeight, 1);
+      const { minDist } = getCameraDistanceBounds();
+      const effectiveDepth = Math.max(depth, minDist);
+
+      getCameraAxes();
+      const vfov = THREE.MathUtils.degToRad(camera.fov);
+      const worldPerPx = (2 * effectiveDepth * Math.tan(vfov / 2)) / h;
+
+      _panDelta
+        .set(0, 0, 0)
+        .addScaledVector(_camRight, -dx * worldPerPx)
+        .addScaledVector(_camUp, dy * worldPerPx);
+
+      camera.position.add(_panDelta);
+      controls.target.add(_panDelta);
+      controls.update();
+      requestRender();
+    }
+
+    /**
+     * 以游標所在 3D 點（anchor）為中心縮放
+     * 同時對 camera.position 與 controls.target 做相對於 anchor 的等比縮放，保持視角方向平行且該點穩停在游標下方
+     */
+    function zoomTowardPoint(anchor, zoomFactor) {
+      if (!Number.isFinite(zoomFactor) || Math.abs(zoomFactor - 1) < 1e-5) return;
+
+      const { minDist, maxDist } = getCameraDistanceBounds();
+      getCameraAxes();
+
+      const anchorDepth = _offset.subVectors(anchor, camera.position).dot(_viewDir);
+      const distToAnchor = camera.position.distanceTo(anchor);
+      const distToTarget = camera.position.distanceTo(controls.target);
+
+      let s = zoomFactor;
+      if (s < 1) {
+        // 放大限制：不可穿透 camera.near，也不可在表面完全鎖死
+        const refDepth = Math.max(anchorDepth, distToAnchor * 0.5, 1e-6);
+        if (refDepth <= minDist * 1.002) return;
+        s = Math.max(s, minDist / refDepth);
+      } else {
+        // 縮小限制：確保遠離後仍可收斂，不遺失模型
+        const refFar = Math.max(distToTarget, 1e-6);
+        if (refFar >= maxDist * 0.998) return;
+        s = Math.min(s, maxDist / refFar);
+      }
+
+      if (Math.abs(s - 1) < 1e-5) return;
+
+      _offset.subVectors(camera.position, anchor).multiplyScalar(s);
+      camera.position.copy(anchor).add(_offset);
+
+      _offset.subVectors(controls.target, anchor).multiplyScalar(s);
+      controls.target.copy(anchor).add(_offset);
+
+      // 保持 controls.target 距離在合理區間內，確保下一次平移／旋轉穩定
+      const newTargetDist = camera.position.distanceTo(controls.target);
+      const clampedTargetDist = THREE.MathUtils.clamp(newTargetDist, minDist, maxDist);
+      if (Math.abs(clampedTargetDist - newTargetDist) > 1e-6) {
+        controls.target.copy(camera.position).addScaledVector(_viewDir, clampedTargetDist);
+      }
+
+      controls.update();
+      requestRender();
+    }
 
     function startCameraTransition(targetPos, targetLookAt, instant = false) {
+      stopAllCameraMotion();
+      pivotIndicator.hide(true);
+
       if (instant || prefersReducedMotion) {
-        cancelCameraTransition();
         camera.position.copy(targetPos);
         controls.target.copy(targetLookAt);
         controls.update();
@@ -1766,8 +2190,9 @@
       camera.far = modelMaxDim * 120;
       camera.updateProjectionMatrix();
 
-      controls.minDistance = modelMaxDim * 0.08;
-      controls.maxDistance = modelMaxDim * 12;
+      const { minDist, maxDist } = getCameraDistanceBounds();
+      controls.minDistance = minDist;
+      controls.maxDistance = maxDist;
 
       startCameraTransition(defaultCamPos, defaultTarget, instant);
     }
@@ -1873,18 +2298,28 @@
           } else {
             needMoreFrames = true;
           }
+          controls.update();
+        } else if (orbitInertia.active) {
+          const dt = Math.min(Math.max((now - orbitInertia.lastTime) / 1000, 0.001), 0.05);
+          orbitInertia.lastTime = now;
+
+          applyOrbitDelta(orbitInertia.velYaw * dt, orbitInertia.velPitch * dt, orbitInertia.pivot, false);
+
+          const decay = Math.exp(-8.5 * dt);
+          orbitInertia.velYaw *= decay;
+          orbitInertia.velPitch *= decay;
+
+          if (Math.hypot(orbitInertia.velYaw, orbitInertia.velPitch) < 0.004) {
+            clearOrbitInertia();
+          } else {
+            needMoreFrames = true;
+          }
         }
 
-        _prevCamPos.copy(camera.position);
-        _prevTarget.copy(controls.target);
-        controls.update();
-
-        if (
-          controls.enableDamping &&
-          (camera.position.distanceToSquared(_prevCamPos) > 1e-10 ||
-            controls.target.distanceToSquared(_prevTarget) > 1e-10)
-        ) {
-          needMoreFrames = true;
+        if (pivotSprite.visible || pivotIndicator.opacity > 0 || pivotIndicator.targetOpacity > 0) {
+          if (pivotIndicator.update(now)) {
+            needMoreFrames = true;
+          }
         }
 
         renderer.render(scene, camera);
@@ -2143,7 +2578,8 @@
     }
 
     function disposeCurrentModel() {
-      cancelCameraTransition();
+      stopAllCameraMotion();
+      pivotIndicator.hide(true);
       setHoveredPart(null);
       clearSelection();
 
@@ -2422,14 +2858,64 @@
     window.addEventListener('beforeunload', revokeActiveBlobs);
 
     // =========================================================================
-    // 3D 射線點選、雙擊聚焦與桌機 Hover 預覽
+    // 3D 鏡頭互動（滑鼠／觸控）＋ 零件點選、雙擊聚焦與 Hover 預覽
     // =========================================================================
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    let pointerDownPos = { x: 0, y: 0 };
-    let isPointerDown = false;
+    const activePointers = new Map(); // pointerId -> { x, y, pointerType }
+    const navState = {
+      mode: 'none', // 'none' | 'orbit' | 'pan' | 'pinch'
+      primaryPointerId: null,
+      downX: 0,
+      downY: 0,
+      lastX: 0,
+      lastY: 0,
+      maxMoved: 0,
+      canClickSelect: false,
+      usedMultiTouch: false,
+      pivot: new THREE.Vector3(),
+      pivotShown: false,
+      panDepth: 1,
+      lastMoveTime: 0,
+      velYaw: 0,
+      velPitch: 0,
+      prevPinchDist: 0,
+      prevPinchMidX: 0,
+      prevPinchMidY: 0,
+      pinchAnchor: new THREE.Vector3(),
+    };
+
+    const wheelCache = {
+      anchor: new THREE.Vector3(),
+      x: 0,
+      y: 0,
+      time: 0,
+      valid: false,
+    };
+
     let lastHoverCheck = 0;
     let lastTap = { key: null, time: 0, x: 0, y: 0 };
+
+    function updateViewportCursor() {
+      container.classList.toggle('is-dragging', navState.mode === 'orbit');
+      container.classList.toggle('is-panning', navState.mode === 'pan');
+    }
+
+    function computeDepthToPoint(pt) {
+      getCameraAxes();
+      const { minDist } = getCameraDistanceBounds();
+      const d = _offset.subVectors(pt, camera.position).dot(_viewDir);
+      return Math.max(d, minDist);
+    }
+
+    function getTwoPointerMetrics() {
+      const pts = Array.from(activePointers.values());
+      const a = pts[0];
+      const b = pts[1];
+      return {
+        midX: (a.x + b.x) * 0.5,
+        midY: (a.y + b.y) * 0.5,
+        dist: Math.hypot(b.x - a.x, b.y - a.y),
+      };
+    }
 
     function pickPartAtEvent(e) {
       if (!modelLoaded || !hasValidParts() || allModelMeshes.length === 0) return null;
@@ -2440,7 +2926,8 @@
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(allModelMeshes, false);
+      const visibleMeshes = allModelMeshes.filter(isMeshVisibleInScene);
+      const hits = raycaster.intersectObjects(visibleMeshes, false);
       if (hits.length === 0) return null;
 
       // 群組高亮模式下，優先點選該群組內的零件（便於穿透半透明外殼點選內部零件）
@@ -2456,39 +2943,253 @@
       return meshToPart.get(hits[0].object) || null;
     }
 
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      isPointerDown = true;
-      pointerDownPos = { x: e.clientX, y: e.clientY };
-      container.classList.add('is-dragging');
+    const canvasEl = renderer.domElement;
+
+    // 禁止畫布右鍵選單與滑鼠中鍵瀏覽器自動捲動圓圈
+    canvasEl.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvasEl.addEventListener('mousedown', (e) => {
+      if (e.button === 1) e.preventDefault();
     });
 
-    renderer.domElement.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || isPointerDown || !modelLoaded || !hasValidParts()) return;
-      const now = performance.now();
-      if (now - lastHoverCheck < 35) return;
-      lastHoverCheck = now;
+    canvasEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1 && e.button !== 2) {
+        return;
+      }
+      if (e.pointerType === 'mouse' && e.button === 1) {
+        e.preventDefault();
+      }
 
-      const part = pickPartAtEvent(e);
-      setHoveredPart(part ? part.key : null);
+      stopAllCameraMotion();
+      wheelCache.valid = false;
+
+      try {
+        canvasEl.setPointerCapture(e.pointerId);
+      } catch {
+        // 某些模擬觸控環境不支援 capture，安全略過
+      }
+
+      activePointers.set(e.pointerId, {
+        x: e.clientX,
+        y: e.clientY,
+        pointerType: e.pointerType,
+      });
+
+      // 雙指觸控：同時進行縮放（以雙指中點為中心）與平移
+      if (e.pointerType !== 'mouse' && activePointers.size === 2) {
+        const { midX, midY, dist } = getTwoPointerMetrics();
+        const picked = computeCursorPivot(midX, midY);
+
+        navState.mode = 'pinch';
+        navState.canClickSelect = false;
+        navState.usedMultiTouch = true;
+        navState.prevPinchDist = dist;
+        navState.prevPinchMidX = midX;
+        navState.prevPinchMidY = midY;
+        navState.pinchAnchor.copy(picked.point);
+        navState.panDepth = computeDepthToPoint(picked.point);
+        navState.pivotShown = false;
+        pivotIndicator.hide(false);
+        setHoveredPart(null);
+        updateViewportCursor();
+        return;
+      }
+
+      if (activePointers.size > 2) return;
+
+      // 單指觸控或滑鼠操作分派
+      let mode = 'orbit';
+      let canClickSelect = false;
+
+      if (e.pointerType === 'mouse') {
+        if (e.button === 2 || (e.button === 0 && e.shiftKey) || (e.button === 1 && e.ctrlKey)) {
+          mode = 'pan';
+          canClickSelect = false;
+        } else if (e.button === 1) {
+          mode = 'orbit';
+          canClickSelect = false;
+        } else {
+          mode = 'orbit';
+          canClickSelect = true;
+        }
+      } else {
+        mode = 'orbit';
+        canClickSelect = true;
+      }
+
+      const picked = computeCursorPivot(e.clientX, e.clientY);
+      navState.mode = mode;
+      navState.primaryPointerId = e.pointerId;
+      navState.downX = e.clientX;
+      navState.downY = e.clientY;
+      navState.lastX = e.clientX;
+      navState.lastY = e.clientY;
+      navState.maxMoved = 0;
+      navState.canClickSelect = canClickSelect;
+      navState.usedMultiTouch = false;
+      navState.pivot.copy(picked.point);
+      navState.pivotShown = false;
+      navState.panDepth = computeDepthToPoint(picked.point);
+      navState.lastMoveTime = performance.now();
+      navState.velYaw = 0;
+      navState.velPitch = 0;
+
+      if (mode === 'pan') {
+        setHoveredPart(null);
+      }
+      updateViewportCursor();
     });
 
-    renderer.domElement.addEventListener('pointerleave', () => {
-      isPointerDown = false;
-      container.classList.remove('is-dragging');
-      setHoveredPart(null);
+    canvasEl.addEventListener('pointermove', (e) => {
+      if (activePointers.has(e.pointerId)) {
+        const entry = activePointers.get(e.pointerId);
+        entry.x = e.clientX;
+        entry.y = e.clientY;
+      }
+
+      // 無按鍵移動：桌機 Hover 零件預覽
+      if (activePointers.size === 0) {
+        if (e.pointerType !== 'mouse' || !modelLoaded || !hasValidParts()) return;
+        const now = performance.now();
+        if (now - lastHoverCheck < 35) return;
+        lastHoverCheck = now;
+
+        const part = pickPartAtEvent(e);
+        setHoveredPart(part ? part.key : null);
+        return;
+      }
+
+      // 雙指縮放＋平移
+      if (navState.mode === 'pinch' && activePointers.size >= 2) {
+        const { midX, midY, dist } = getTwoPointerMetrics();
+        const dx = midX - navState.prevPinchMidX;
+        const dy = midY - navState.prevPinchMidY;
+
+        if (Math.hypot(dx, dy) > 0.25) {
+          applyScreenPan(dx, dy, navState.panDepth);
+        }
+
+        if (navState.prevPinchDist > 8 && dist > 8) {
+          const factor = THREE.MathUtils.clamp(navState.prevPinchDist / dist, 0.72, 1.38);
+          if (Math.abs(factor - 1) > 0.002) {
+            const anchor = computeCursorPivot(midX, midY).point;
+            navState.pinchAnchor.copy(anchor);
+            zoomTowardPoint(anchor, factor);
+            navState.panDepth = computeDepthToPoint(anchor);
+          }
+        }
+
+        navState.prevPinchDist = dist;
+        navState.prevPinchMidX = midX;
+        navState.prevPinchMidY = midY;
+        return;
+      }
+
+      if (e.pointerId !== navState.primaryPointerId) return;
+
+      const dx = e.clientX - navState.lastX;
+      const dy = e.clientY - navState.lastY;
+      navState.lastX = e.clientX;
+      navState.lastY = e.clientY;
+
+      const distFromDown = Math.hypot(e.clientX - navState.downX, e.clientY - navState.downY);
+      if (distFromDown > navState.maxMoved) {
+        navState.maxMoved = distFromDown;
+      }
+
+      if (navState.mode === 'orbit') {
+        if (!navState.pivotShown && navState.maxMoved > 3) {
+          navState.pivotShown = true;
+          pivotIndicator.show(navState.pivot);
+          setHoveredPart(null);
+        }
+
+        const dYaw = -dx * ORBIT_RAD_PER_PX;
+        const dPitch = -dy * ORBIT_RAD_PER_PX;
+        applyOrbitDelta(dYaw, dPitch, navState.pivot);
+
+        const now = performance.now();
+        const dt = Math.max((now - navState.lastMoveTime) / 1000, 0.004);
+        navState.lastMoveTime = now;
+        const instYaw = THREE.MathUtils.clamp(dYaw / dt, -14, 14);
+        const instPitch = THREE.MathUtils.clamp(dPitch / dt, -14, 14);
+        navState.velYaw = navState.velYaw * 0.45 + instYaw * 0.55;
+        navState.velPitch = navState.velPitch * 0.45 + instPitch * 0.55;
+      } else if (navState.mode === 'pan') {
+        applyScreenPan(dx, dy, navState.panDepth);
+      }
     });
 
-    renderer.domElement.addEventListener('pointerup', (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      isPointerDown = false;
-      container.classList.remove('is-dragging');
+    function finishPointer(e, isCancel = false) {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.delete(e.pointerId);
 
-      // 無 CSV 時點擊模型不做任何反應
-      if (!hasValidParts()) return;
+      try {
+        if (canvasEl.hasPointerCapture(e.pointerId)) {
+          canvasEl.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // 忽略已自動釋放之 capture
+      }
 
-      const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (moved > 6) return;
+      // 雙指放開其中一指時，平滑轉為剩餘手指的單指旋轉（不誤觸點擊選取）
+      if (navState.mode === 'pinch' && activePointers.size === 1) {
+        const [remainId, remainPt] = activePointers.entries().next().value;
+        const picked = computeCursorPivot(remainPt.x, remainPt.y);
+        navState.mode = 'orbit';
+        navState.primaryPointerId = remainId;
+        navState.downX = remainPt.x;
+        navState.downY = remainPt.y;
+        navState.lastX = remainPt.x;
+        navState.lastY = remainPt.y;
+        navState.maxMoved = 10;
+        navState.canClickSelect = false;
+        navState.pivot.copy(picked.point);
+        navState.pivotShown = false;
+        navState.lastMoveTime = performance.now();
+        navState.velYaw = 0;
+        navState.velPitch = 0;
+        updateViewportCursor();
+        return;
+      }
+
+      if (activePointers.size > 0) return;
+
+      const endedMode = navState.mode;
+      const shouldClickSelect =
+        !isCancel &&
+        navState.canClickSelect &&
+        !navState.usedMultiTouch &&
+        navState.maxMoved <= 6;
+
+      // 旋轉放開後附加短暫平滑阻尼慣性（已尊重 reduced-motion 與軟體渲染）
+      const recentDrag = performance.now() - navState.lastMoveTime < 90;
+      if (
+        !isCancel &&
+        endedMode === 'orbit' &&
+        navState.maxMoved > 4 &&
+        recentDrag &&
+        !prefersReducedMotion &&
+        !isSoftwareGl &&
+        Math.hypot(navState.velYaw, navState.velPitch) > 0.12
+      ) {
+        orbitInertia.pivot.copy(navState.pivot);
+        orbitInertia.velYaw = navState.velYaw * 0.65;
+        orbitInertia.velPitch = navState.velPitch * 0.65;
+        orbitInertia.lastTime = performance.now();
+        orbitInertia.active = true;
+        requestRender();
+      }
+
+      navState.mode = 'none';
+      navState.primaryPointerId = null;
+      navState.pivotShown = false;
+      navState.velYaw = 0;
+      navState.velPitch = 0;
+      pivotIndicator.hide(false);
+      updateViewportCursor();
+
+      // 短距離左鍵／單指點擊：維持原本的零件選取、雙擊聚焦與點空白取消選取
+      if (!shouldClickSelect || !hasValidParts()) return;
 
       const part = pickPartAtEvent(e);
       if (part) {
@@ -2510,11 +3211,82 @@
 
       lastTap = { key: null, time: 0, x: 0, y: 0 };
       clearSelection();
+    }
+
+    canvasEl.addEventListener('pointerup', (e) => finishPointer(e, false));
+    canvasEl.addEventListener('pointercancel', (e) => finishPointer(e, true));
+
+    canvasEl.addEventListener('pointerleave', () => {
+      if (activePointers.size === 0) {
+        setHoveredPart(null);
+      }
     });
+
+    // 滾輪以游標所在位置為中心縮放（支援一般滑鼠滾輪與筆電觸控板微幅縮放）
+    canvasEl.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        if (!modelLoaded) return;
+
+        stopAllCameraMotion();
+
+        const now = performance.now();
+        const reuseAnchor =
+          wheelCache.valid &&
+          now - wheelCache.time < 220 &&
+          Math.hypot(e.clientX - wheelCache.x, e.clientY - wheelCache.y) < 3;
+
+        if (!reuseAnchor) {
+          const picked = computeCursorPivot(e.clientX, e.clientY);
+          wheelCache.anchor.copy(picked.point);
+          wheelCache.x = e.clientX;
+          wheelCache.y = e.clientY;
+          wheelCache.valid = true;
+        }
+        wheelCache.time = now;
+
+        // 正規化不同裝置（滑鼠滾輪／觸控板／行捲動）的 deltaY
+        let dy = e.deltaY;
+        if (e.deltaMode === 1) dy *= 16;
+        else if (e.deltaMode === 2) dy *= 320;
+        dy = THREE.MathUtils.clamp(dy, -260, 260);
+
+        const zoomSensitivity = e.ctrlKey ? 0.0045 : 0.00145;
+        const zoomFactor = Math.exp(dy * zoomSensitivity);
+        zoomTowardPoint(wheelCache.anchor, zoomFactor);
+      },
+      { passive: false }
+    );
+
+    // 右上角極簡操作說明「?」按鈕（點擊展開／外部點擊與 Esc 自動收合）
+    const viewerHelp = document.getElementById('viewer-help');
+    const viewerHelpBtn = document.getElementById('viewer-help-btn');
+
+    function setHelpOpen(open) {
+      if (!viewerHelp || !viewerHelpBtn) return;
+      viewerHelp.classList.toggle('open', open);
+      viewerHelpBtn.setAttribute('aria-expanded', String(open));
+    }
+
+    if (viewerHelp && viewerHelpBtn) {
+      viewerHelpBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setHelpOpen(!viewerHelp.classList.contains('open'));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (viewerHelp.classList.contains('open') && !viewerHelp.contains(e.target)) {
+          setHelpOpen(false);
+        }
+      });
+    }
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (document.activeElement === searchInput && searchInput.value) {
+        if (viewerHelp?.classList.contains('open')) {
+          setHelpOpen(false);
+        } else if (document.activeElement === searchInput && searchInput.value) {
           searchInput.value = '';
           searchClearBtn.classList.remove('visible');
           applyTableFilters();
