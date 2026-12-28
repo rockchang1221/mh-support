@@ -989,16 +989,16 @@
       HEADER_URL: '../header.html',                   // 全站共用主導覽列（自動解析 logo/logo.svg）
       SUB_HEADER_URL: './sub-header.html',            // TS208 專用次導覽列
       CURRENT_ASSEMBLY_PAGE: 'spindle.html',
-      DEFAULT_LANG: 'tc',                             // 預設語系：tc / sc / vi / th / en
+      DEFAULT_LANG: 'tc',                             // 預設語系：tc / sc / vi / id / th / en
       IDLE_PROMPT: '點選零件查看名稱',
       ACCENT_HEX: 0x0071e3,
     };
 
     // =========================================================================
-    // 多語系設定（繁體中文 tc / 簡體中文 sc / 越南文 vi / 泰文 th / 英文 en）
+    // 多語系設定（繁體中文 tc / 簡體中文 sc / 越南文 vi / 印尼文 id / 泰文 th / 英文 en）
     // =========================================================================
     const LANG_STORAGE_KEY = 'mh_support_lang';
-    const SUPPORTED_LANGS = ['tc', 'sc', 'vi', 'th', 'en'];
+    const SUPPORTED_LANGS = ['tc', 'sc', 'vi', 'id', 'th', 'en'];
 
     const UI_TEXT = {
       tc: {
@@ -1081,6 +1081,33 @@
         phoneLabel: 'Điện thoại',
         emailLabel: 'Email',
         retryLoad: 'Tải lại',
+      },
+      id: {
+        nativeName: 'Bahasa Indonesia',
+        htmlLang: 'id',
+        loading: 'Memuat model…',
+        idlePrompt: 'Pilih komponen untuk melihat nama',
+        focus: 'Fokus',
+        focusTitle: 'Fokuskan kamera pada komponen ini',
+        copy: 'Salin',
+        copied: 'Disalin',
+        copyTitle: 'Salin info komponen',
+        copyPrefix: 'Salin',
+        colId: 'No.',
+        colName: 'Nama & Spesifikasi Komponen',
+        colQty: 'Jml',
+        allGroups: 'Semua',
+        emptySearch: 'Tidak ada komponen yang cocok',
+        resetView: 'Atur Ulang Tampilan',
+        downloadPdf: 'Unduh Gambar',
+        fadeOthers: 'Redupkan Lainnya',
+        helpDesktop: 'Klik Kiri/Tengah: Putar｜Klik Kanan/Shift+Kiri: Geser｜Gulir: Zoom｜Klik Ganda: Fokus',
+        helpTouch: '1 jari: Putar｜2 jari: Zoom & Geser｜Ketuk ganda: Fokus',
+        fallbackTitle: 'Tidak dapat memuat file 3D',
+        fallbackDesc: 'File gambar komponen tidak dapat dimuat saat ini. Silakan hubungi perusahaan kami untuk bantuan.',
+        phoneLabel: 'Telepon',
+        emailLabel: 'Email',
+        retryLoad: 'Muat Ulang',
       },
       th: {
         nativeName: 'ภาษาไทย',
@@ -1513,8 +1540,8 @@
     }
 
     /**
-     * 依第一列標題名稱對應欄位（支援多語系 12 欄架構並向下相容舊版 name 欄），忽略 drawing_no 內部欄位與無效空列
-     * 新架構欄位：id, cad_nodes, name_tc, name_sc, name_vi, name_th, name_en, spec, qty, drawing_no, group, note
+     * 依第一列標題名稱對應欄位（支援多語系 13 欄架構並向下相容舊版 name 欄），忽略 drawing_no 內部欄位與無效空列
+     * 新架構欄位：id, cad_nodes, name_tc, name_sc, name_vi, name_id, name_th, name_en, spec, qty, drawing_no, group, note
      */
     function parsePartsFromCsv(csvText) {
       const records = parseCsvText(csvText);
@@ -1529,6 +1556,7 @@
       const idxNameTc = colIndex('name_tc');
       const idxNameSc = colIndex('name_sc');
       const idxNameVi = colIndex('name_vi');
+      const idxNameId = colIndex('name_id');
       const idxNameTh = colIndex('name_th');
       const idxNameEn = colIndex('name_en');
       const idxSpec = colIndex('spec');
@@ -1541,6 +1569,7 @@
         idxNameTc !== -1 ||
         idxNameSc !== -1 ||
         idxNameVi !== -1 ||
+        idxNameId !== -1 ||
         idxNameTh !== -1 ||
         idxNameEn !== -1 ||
         idxNameLegacy !== -1;
@@ -1557,6 +1586,7 @@
           tc: readCell(rec, idxNameTc) || legacyName,
           sc: readCell(rec, idxNameSc),
           vi: readCell(rec, idxNameVi),
+          id: readCell(rec, idxNameId),
           th: readCell(rec, idxNameTh),
           en: readCell(rec, idxNameEn),
         };
@@ -1651,7 +1681,7 @@
     function getPartName(part, lang = currentLang) {
       if (!part) return '';
       const n = part.names || {};
-      return n[lang] || n.tc || n.en || n.sc || n.vi || n.th || '';
+      return n[lang] || n.tc || n.en || n.sc || n.vi || n.id || n.th || '';
     }
 
     function formatDisplayName(part) {
