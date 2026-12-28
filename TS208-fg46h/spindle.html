@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>茗暉機械｜TS208 主軸組件 3D 零件檢視</title>
-  <meta name="description" content="水冷式金屬平面砂帶研磨機操作手冊 — 主軸組件 3D 零件爆炸分解圖與規格互動檢視網頁。" />
-  <meta property="og:title" content="茗暉機械｜TS208 主軸組件 3D 零件檢視" />
-  <meta property="og:description" content="水冷式金屬平面砂帶研磨機操作手冊 — 主軸組件 3D 零件爆炸分解圖與規格互動檢視網頁。" />
+  <title>主軸組件 3D 檢視</title>
+  <meta name="description" content="茗暉機械操作手冊 — 3D 零件爆炸分解圖與規格互動檢視網頁。" />
+  <meta property="og:title" content="主軸組件 3D 檢視" />
+  <meta property="og:description" content="茗暉機械操作手冊 — 3D 零件爆炸分解圖與規格互動檢視網頁。" />
   <meta property="og:type" content="website" />
   <style>
     :root {
@@ -23,7 +23,8 @@
       --accent: #0071e3;
       --accent-hover: #0077ed;
       --accent-tint: rgba(0, 113, 227, 0.08);
-      --accent-tint-strong: rgba(0, 113, 227, 0.13);
+      --accent-tint-strong: rgba(0, 113, 227, 0.14);
+      --accent-ring: rgba(0, 113, 227, 0.22);
       --shadow-pill: 0 8px 24px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
       --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.03);
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -51,16 +52,19 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    button, input, select {
+    button, input {
       font: inherit;
       color: inherit;
     }
 
     button:focus-visible,
-    select:focus-visible,
     tr:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
+    }
+
+    [hidden] {
+      display: none !important;
     }
 
     /* ── Header & Sub-header Mount Slots ── */
@@ -84,7 +88,7 @@
       justify-content: center;
       gap: 6px;
       height: 34px;
-      padding: 0 16px;
+      padding: 0 15px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 500;
@@ -94,11 +98,18 @@
       cursor: pointer;
       border: 1px solid transparent;
       transition: background-color 0.16s var(--ease-out),
+                  border-color 0.16s var(--ease-out),
+                  color 0.16s var(--ease-out),
                   transform 0.12s var(--ease-out);
     }
 
-    .btn-capsule:active {
+    .btn-capsule:active:not(:disabled) {
       transform: scale(0.97);
+    }
+
+    .btn-capsule:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -106,16 +117,20 @@
       color: #ffffff;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--accent-hover);
     }
 
-    /* ── Main Split Workspace (Desktop 58% / 42%) ── */
+    /* ── Main Split Workspace (Desktop 58% / 42%, expands to 100% when no CSV) ── */
     .workspace {
       flex: 1;
       display: grid;
       grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
       min-height: 0;
+    }
+
+    .workspace.no-parts {
+      grid-template-columns: 1fr;
     }
 
     /* ── Left 3D Viewer Pane ── */
@@ -152,7 +167,7 @@
       border-radius: 20px;
       background: rgba(0, 113, 227, 0.04);
       pointer-events: none;
-      z-index: 15;
+      z-index: 16;
     }
 
     /* ── Loading Overlay ── */
@@ -192,7 +207,7 @@
       to { transform: rotate(360deg); }
     }
 
-    /* ── Local File Fallback Overlay (Hidden unless default load fails) ── */
+    /* ── Local File Fallback Overlay (Shown ONLY if default model fails) ── */
     .fallback-overlay {
       position: absolute;
       inset: 0;
@@ -209,7 +224,7 @@
 
     .fallback-card {
       width: 100%;
-      max-width: 368px;
+      max-width: 392px;
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-radius: 20px;
@@ -258,13 +273,14 @@
     .fallback-hint {
       margin-top: 12px;
       font-size: 12px;
+      line-height: 1.5;
       color: var(--ink-tertiary);
     }
 
     .fallback-error {
       margin-top: 10px;
       font-size: 12px;
-      color: #d70015;
+      color: #c92a2a;
       display: none;
     }
 
@@ -281,9 +297,11 @@
       max-width: calc(100% - 28px);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 8px 6px 18px;
+      gap: 8px;
+      padding: 7px 9px 7px 18px;
       background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(0, 0, 0, 0.08);
       border-radius: 999px;
       box-shadow: var(--shadow-pill);
@@ -300,6 +318,13 @@
       border-color: rgba(0, 113, 227, 0.28);
     }
 
+    .part-pill-text-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 1px;
+    }
+
     .part-pill-label {
       font-size: 14px;
       font-weight: 400;
@@ -307,7 +332,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      min-width: 0;
+      line-height: 1.3;
     }
 
     .part-pill-bar.active .part-pill-label {
@@ -315,12 +340,21 @@
       font-weight: 600;
     }
 
+    .part-pill-note {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+
     .pill-divider {
       width: 1px;
       height: 16px;
       background: var(--border-hairline);
       flex-shrink: 0;
-      margin: 0 2px;
       display: none;
     }
 
@@ -359,11 +393,11 @@
                   transform 0.12s var(--ease-out);
     }
 
-    .pill-action-btn:hover {
+    .pill-action-btn:hover:not(:disabled) {
       background: #e9e9ee;
     }
 
-    .pill-action-btn:active {
+    .pill-action-btn:active:not(:disabled) {
       transform: scale(0.96);
     }
 
@@ -384,7 +418,7 @@
       color: var(--accent);
     }
 
-    /* ── Right Parts Table Pane (3 Columns: 編號 / 名稱與規格 / 數量) ── */
+    /* ── Right Parts Table Pane ── */
     .table-pane {
       background: var(--bg-surface);
       border-left: 1px solid var(--border-hairline);
@@ -392,6 +426,128 @@
       flex-direction: column;
       min-width: 0;
       min-height: 0;
+    }
+
+    .table-controls {
+      flex-shrink: 0;
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: var(--bg-surface);
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 12px;
+      width: 14px;
+      height: 14px;
+      color: var(--ink-tertiary);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 32px 0 34px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      font-size: 13px;
+      color: var(--ink-primary);
+      transition: background-color 0.14s, border-color 0.14s, box-shadow 0.14s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-tertiary);
+    }
+
+    .search-input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: var(--bg-surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink-tertiary);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .search-clear:hover {
+      background: #e5e5ea;
+      color: var(--ink-primary);
+    }
+
+    /* ── Group / Step Filter Capsule Strip ── */
+    .group-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 1px;
+    }
+
+    .group-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .group-chip {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.14s var(--ease-out),
+                  border-color 0.14s var(--ease-out),
+                  color 0.14s var(--ease-out);
+    }
+
+    .group-chip:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .group-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
     }
 
     .table-scroll {
@@ -413,18 +569,20 @@
       position: sticky;
       top: 0;
       background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: var(--ink-secondary);
       font-size: 12px;
       font-weight: 600;
       text-align: left;
-      padding: 12px 16px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border-hairline);
       z-index: 2;
       user-select: none;
     }
 
     tbody td {
-      padding: 13px 16px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border-row);
       color: var(--ink-primary);
       vertical-align: middle;
@@ -449,12 +607,8 @@
       font-weight: 600;
     }
 
-    tbody tr.part-row.active td.col-name .name-spec {
-      color: rgba(0, 113, 227, 0.82);
-    }
-
     .col-id {
-      width: 64px;
+      width: 58px;
       text-align: center;
       color: var(--ink-secondary);
       font-variant-numeric: tabular-nums;
@@ -473,19 +627,45 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
     }
 
-    .name-text {
+    .name-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .name-main {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      min-width: 0;
+      line-height: 1.35;
     }
 
-    .name-spec {
-      color: var(--ink-secondary);
+    .name-note {
+      font-size: 12px;
+      color: var(--ink-tertiary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+
+    .col-spec {
+      width: 28%;
+      color: #3a3a3c;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .col-qty {
+      width: 62px;
+      text-align: center;
       font-variant-numeric: tabular-nums;
     }
 
@@ -527,13 +707,15 @@
       height: 14px;
     }
 
-    .col-qty {
-      width: 72px;
+    .table-empty-row td {
+      padding: 36px 16px;
       text-align: center;
-      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      border-bottom: none;
     }
 
-    /* ── Mobile Responsive (Top 3D / Bottom Table) ── */
+    /* ── Mobile Responsive (Top 3D / Bottom Table; Full 3D when no CSV) ── */
     @media (max-width: 768px) {
       .slot-header {
         min-height: 46px;
@@ -543,9 +725,20 @@
         min-height: 44px;
       }
 
+      .btn-capsule {
+        height: 31px;
+        padding: 0 12px;
+        font-size: 12.5px;
+      }
+
       .workspace {
         grid-template-columns: 1fr;
         grid-template-rows: 46% 54%;
+      }
+
+      .workspace.no-parts {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr;
       }
 
       .table-pane {
@@ -553,10 +746,15 @@
         border-top: 1px solid var(--border-hairline);
       }
 
+      .table-controls {
+        padding: 10px 12px 9px;
+        gap: 8px;
+      }
+
       .part-pill-bar {
         bottom: 12px;
         max-width: calc(100% - 20px);
-        padding: 5px 6px 5px 14px;
+        padding: 6px 7px 6px 14px;
       }
 
       .part-pill-bar:not(.active) {
@@ -574,23 +772,24 @@
       }
 
       table {
-        font-size: 13.5px;
+        font-size: 13px;
       }
 
-      thead th {
-        padding: 10px 12px;
-      }
-
+      thead th,
       tbody td {
-        padding: 12px 12px;
+        padding: 11px 10px;
       }
 
       .col-id {
-        width: 50px;
+        width: 44px;
+      }
+
+      .col-spec {
+        width: 26%;
       }
 
       .col-qty {
-        width: 56px;
+        width: 48px;
       }
 
       tbody tr.part-row:hover .row-copy-btn {
@@ -606,16 +805,6 @@
       .fallback-card {
         padding: 20px 18px;
         border-radius: 16px;
-      }
-
-      .fallback-icon {
-        width: 36px;
-        height: 36px;
-        margin-bottom: 10px;
-      }
-
-      .fallback-desc {
-        margin-bottom: 14px;
       }
     }
 
@@ -637,13 +826,13 @@
   </script>
 </head>
 <body>
-  <!-- 主導覽列（由 ../header.html 載入） -->
+  <!-- 全站共用主導覽列（由 header.html 載入） -->
   <div id="header-slot" class="slot-header"></div>
 
-  <!-- TS208 次導覽列（由 ./sub-header.html 載入） -->
+  <!-- 型號專用次導覽列（由 sub-header.html 載入） -->
   <div id="sub-header-slot" class="slot-subheader"></div>
 
-  <main class="workspace">
+  <main class="workspace no-parts" id="workspace">
     <section id="viewer-pane" aria-label="3D 零件檢視區">
       <div id="viewport"></div>
 
@@ -662,16 +851,19 @@
             </svg>
           </div>
           <p class="fallback-title">選取或拖曳本機 3D 檔案預覽</p>
-          <p class="fallback-desc">未偵測到預設模型檔，可從本機選取或直接拖曳 .glb / .gltf 檔案至此處檢視。</p>
-          <button type="button" class="btn-capsule btn-primary" id="select-file-btn">選擇 .glb / .gltf 檔案</button>
-          <input type="file" id="file-input" accept=".glb,.gltf,.bin,image/*" multiple hidden />
-          <p class="fallback-hint">若 .gltf 含外部 .bin 檔，可一次選取或拖曳全部檔案</p>
+          <p class="fallback-desc">未偵測到預設模型檔，可從本機選取或拖曳 .glb / .gltf（可一併附帶 .bin 與選配 .csv）檢視。</p>
+          <button type="button" class="btn-capsule btn-primary" id="select-file-btn">選擇本機檔案</button>
+          <input type="file" id="file-input" accept=".glb,.gltf,.bin,.csv,image/*" multiple hidden />
+          <p class="fallback-hint">若有對應零件表 .csv 可一起選取；未附帶 .csv 時將以滿版純淨 3D 模式顯示</p>
           <p class="fallback-error" id="fallback-error"></p>
         </div>
       </div>
 
-      <div class="part-pill-bar" id="part-pill-bar" role="status" aria-live="polite">
-        <span class="part-pill-label" id="part-pill-label">點選零件查看名稱</span>
+      <div class="part-pill-bar" id="part-pill-bar" role="status" aria-live="polite" hidden>
+        <div class="part-pill-text-wrap">
+          <span class="part-pill-label" id="part-pill-label">點選零件查看名稱</span>
+          <span class="part-pill-note" id="part-pill-note" hidden></span>
+        </div>
         <span class="pill-divider" aria-hidden="true"></span>
         <div class="pill-actions">
           <button type="button" class="pill-action-btn" id="focus-btn" title="拉近鏡頭對準此零件">
@@ -685,24 +877,43 @@
             <span>聚焦</span>
           </button>
 
-          <button type="button" class="pill-action-btn" id="copy-btn" title="複製零件資訊以供叫料">
-            <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button type="button" class="pill-action-btn" id="copy-btn" title="複製零件資訊">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
             </svg>
-            <span id="copy-btn-text">複製</span>
+            <span id="copy-btn-text">複製資訊</span>
           </button>
         </div>
       </div>
     </section>
 
-    <section class="table-pane" aria-label="零件規格表">
+    <section class="table-pane" id="table-pane" aria-label="零件規格表" hidden>
+      <div class="table-controls" id="table-controls">
+        <div class="search-wrap" id="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="search-input" class="search-input" placeholder="搜尋編號、零件名稱或規格" autocomplete="off" />
+          <button type="button" class="search-clear" id="search-clear" aria-label="清除搜尋">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="group-strip" id="group-strip" role="tablist" aria-label="組裝群組篩選" hidden></div>
+      </div>
+
       <div class="table-scroll" id="table-scroll">
         <table>
           <thead>
             <tr>
               <th class="col-id">編號</th>
-              <th class="col-name">名稱與規格</th>
+              <th class="col-name">名稱</th>
+              <th class="col-spec">規格</th>
               <th class="col-qty">數量</th>
             </tr>
           </thead>
@@ -719,47 +930,45 @@
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     // =========================================================================
-    // 模組與資料設定區（檔案位置：./TS208-fg46h/spindle.html）
+    // 模組與路徑設定區（只需修改這裡即可套用至其他組件）
     // =========================================================================
     const CONFIG = {
-      pageTitle: '茗暉機械｜TS208 主軸組件 3D 零件檢視',
-      modelUrl: './TS208-Spindle.gltf',  // 同資料夾下的 TS208-Spindle.gltf 與 TS208-Spindle.bin
-      modelRotationX: Math.PI / 2,       // 轉正座標軸，確保主軸維持水平姿態
-      headerUrl: '../header.html',       // 全站共用主導覽列（自動解析 ../logo/logo.svg）
-      subHeaderUrl: './sub-header.html', // TS208 專用次導覽列
-      currentAssemblyPage: 'spindle.html',
-      idlePrompt: '點選零件查看名稱',
-      accentHex: 0x0071e3,
+      PAGE_TITLE: '茗暉機械｜TS208 主軸組件 3D 零件檢視',
+      MODEL_URL: './TS208-fg46h/TS208-Spindle.gltf', // 預設 3D 模型路徑（相容 .gltf 與 .glb）
+      CSV_URL: null,                                  // 預設 null：自動讀取同資料夾、同檔名的 .csv；有值時手動覆蓋
+      MODEL_ROTATION_X: Math.PI / 2,                  // 轉正座標軸，確保主軸維持水平
+      HEADER_URL: './header.html',                    // 全站共用主導覽列（自動解析 logo/logo.svg）
+      SUB_HEADER_URL: './TS208-fg46h/sub-header.html',// TS208 專用次導覽列
+      CURRENT_ASSEMBLY_PAGE: 'spindle.html',
+      IDLE_PROMPT: '點選零件查看名稱',
+      ACCENT_HEX: 0x0071e3,
     };
 
-    // 零件清單（保留與 FreeCAD 匯出 .gltf 對應的 nodes 節點名稱）
-    const PARTS = [
-      { id: 1,  name: '12吋螺帽',            spec: '',             qty: 2, nodes: ['12吋螺帽', '12吋螺帽001'] },
-      { id: 2,  name: '208027-主軸K.S.前蓋', spec: '',             qty: 1, nodes: ['208027-主軸KS前蓋'] },
-      { id: 3,  name: '208027-主軸K.S.後蓋', spec: '',             qty: 1, nodes: ['208027-主軸KS後蓋'] },
-      { id: 4,  name: '主軸',                spec: '',             qty: 1, nodes: ['主軸'] },
-      { id: 5,  name: '主軸K.S.',            spec: '',             qty: 1, nodes: ['主軸KS'] },
-      { id: 6,  name: '主軸皮帶輪',          spec: '',             qty: 1, nodes: ['主軸皮帶輪'] },
-      { id: 7,  name: '膠輪前華司',          spec: '',             qty: 1, nodes: ['膠輪前華司'] },
-      { id: 8,  name: '42*52*7mm 油封',      spec: '',             qty: 1, nodes: ['42-52-8_油封'] },
-      { id: 9,  name: '軸承',                spec: '6305',         qty: 1, nodes: ['6305軸承'] },
-      { id: 10, name: '主軸膠輪',            spec: '',             qty: 1, nodes: ['主軸膠輪'] },
-      { id: 11, name: '連座軸承',            spec: 'UCFC-205',     qty: 1, nodes: ['UCFC-205軸承002'] },
-      { id: 12, name: '連座軸承板',          spec: '',             qty: 1, nodes: ['連座軸承板'] },
-      { id: 13, name: '錐度套筒',            spec: '',             qty: 1, nodes: ['錐度套筒'] },
-      { id: 14, name: '錐度套筒太陽片',      spec: '',             qty: 1, nodes: ['錐度套筒太陽片'] },
-      { id: 15, name: '錐度套筒螺帽',        spec: '',             qty: 1, nodes: ['錐度套筒螺帽'] },
-      { id: 16, name: '軸承',                spec: '6206',         qty: 2, nodes: ['6206軸承', '6206軸承001'] },
-      { id: 17, name: '鎖緊螺帽',            spec: 'AN5-M25-1.5P', qty: 1, nodes: ['AN5-M25-15P'] },
-    ];
+    /**
+     * 依 MODEL_URL 自動推導同資料夾同名 .csv 路徑，或採用 CONFIG.CSV_URL 手動覆蓋
+     */
+    function resolveCsvUrl(modelUrl, overrideCsvUrl) {
+      if (typeof overrideCsvUrl === 'string' && overrideCsvUrl.trim() !== '') {
+        return overrideCsvUrl.trim();
+      }
+      if (typeof modelUrl !== 'string' || modelUrl.trim() === '') {
+        return '';
+      }
+      const match = modelUrl.trim().match(/^([^?#]+?)(\.(?:gltf|glb))(\?[^#]*)?(#.*)?$/i);
+      if (match) {
+        return `${match[1]}.csv${match[3] || ''}${match[4] || ''}`;
+      }
+      return '';
+    }
 
     // =========================================================================
-    // DOM 參照與標題初始化
+    // DOM 參照與頁面標題初始化
     // =========================================================================
-    document.title = CONFIG.pageTitle;
+    document.title = CONFIG.PAGE_TITLE;
 
     const headerSlot = document.getElementById('header-slot');
     const subHeaderSlot = document.getElementById('sub-header-slot');
+    const workspace = document.getElementById('workspace');
     const viewerPane = document.getElementById('viewer-pane');
     const container = document.getElementById('viewport');
     const loadingOverlay = document.getElementById('loading-overlay');
@@ -769,14 +978,9 @@
     const fileInput = document.getElementById('file-input');
 
     const pillBar = document.getElementById('part-pill-bar');
-    const pillLabel = document.getElementById('part-pill-label');
-    const focusBtn = document.getElementById('focus-btn');
-    const copyBtn = document.getElementById('copy-btn');
-    const copyBtnText = document.getElementById('copy-btn-text');
-    const tbody = document.getElementById('parts-tbody');
 
     // =========================================================================
-    // 動態載入獨立主導覽列（../header.html）與次導覽列（./sub-header.html）
+    // 動態載入獨立主導覽列（header.html）與次導覽列（sub-header.html）
     // =========================================================================
     async function loadPartial(url, targetEl) {
       try {
@@ -794,11 +998,31 @@
       }
     }
 
+    function syncSubHeaderState() {
+      const fadeBtn = subHeaderSlot.querySelector('#fade-btn');
+      if (fadeBtn) {
+        fadeBtn.hidden = !hasValidParts();
+        fadeBtn.setAttribute('aria-pressed', String(fadeOthers));
+      }
+    }
+
     function bindSubHeaderControls() {
       const resetBtn = subHeaderSlot.querySelector('#reset-btn');
       if (resetBtn) {
         resetBtn.addEventListener('click', resetView);
       }
+
+      const fadeBtn = subHeaderSlot.querySelector('#fade-btn');
+      if (fadeBtn) {
+        fadeBtn.addEventListener('click', () => {
+          if (!hasValidParts()) return;
+          fadeOthers = !fadeOthers;
+          fadeBtn.setAttribute('aria-pressed', String(fadeOthers));
+          applyMaterialStates();
+        });
+      }
+
+      syncSubHeaderState();
 
       const dropdown = subHeaderSlot.querySelector('#assembly-dropdown');
       const trigger = subHeaderSlot.querySelector('#assembly-trigger');
@@ -808,7 +1032,7 @@
       if (!dropdown || !trigger || items.length === 0) return;
 
       const pathFile = window.location.pathname.split('/').pop();
-      const currentValue = CONFIG.currentAssemblyPage || pathFile || 'spindle.html';
+      const currentValue = CONFIG.CURRENT_ASSEMBLY_PAGE || pathFile || 'spindle.html';
 
       items.forEach((item) => {
         const isCurrent = item.dataset.href === currentValue;
@@ -875,43 +1099,194 @@
         }
       });
     }
+    const pillLabel = document.getElementById('part-pill-label');
+    const pillNote = document.getElementById('part-pill-note');
+    const focusBtn = document.getElementById('focus-btn');
+    const copyBtn = document.getElementById('copy-btn');
+    const copyBtnText = document.getElementById('copy-btn-text');
+
+    const tablePane = document.getElementById('table-pane');
+    const searchInput = document.getElementById('search-input');
+    const searchClearBtn = document.getElementById('search-clear');
+    const groupStrip = document.getElementById('group-strip');
+    const tbody = document.getElementById('parts-tbody');
 
     // =========================================================================
-    // 共用工具與狀態
+    // 標準 RFC-4180 CSV 解析器（支援 UTF-8 BOM、雙引號、內嵌逗號、"" 跳脫與 CRLF/LF）
     // =========================================================================
-    const partById = new Map(PARTS.map((p) => [p.id, p]));
-    const nodeNameToPart = new Map();
-    for (const part of PARTS) {
-      for (const nodeName of part.nodes) {
-        nodeNameToPart.set(nodeName, part);
+    function parseCsvText(rawText) {
+      const text = String(rawText || '').replace(/^\uFEFF/, '');
+      const records = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i += 1;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field);
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field);
+            records.push(row);
+            row = [];
+            field = '';
+            i += 1;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field);
+            records.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        records.push(row);
+      }
+
+      return records.filter((r) => r.some((cell) => cell.trim() !== ''));
+    }
+
+    /**
+     * 依第一列標題名稱對應欄位，忽略 drawing_no 內部欄位與無效空列
+     */
+    function parsePartsFromCsv(csvText) {
+      const records = parseCsvText(csvText);
+      if (records.length < 2) return [];
+
+      const headers = records[0].map((h) => h.trim().toLowerCase());
+      const colIndex = (colName) => headers.indexOf(colName);
+
+      const idxId = colIndex('id');
+      const idxNodes = colIndex('cad_nodes');
+      const idxName = colIndex('name');
+      const idxSpec = colIndex('spec');
+      const idxQty = colIndex('qty');
+      const idxGroup = colIndex('group');
+      const idxNote = colIndex('note');
+      // drawing_no 為內部圖號，前台故意不讀取也不儲存
+
+      if (idxName === -1 && idxNodes === -1) return [];
+
+      const result = [];
+      for (let i = 1; i < records.length; i++) {
+        const rec = records[i];
+        const rawName = idxName !== -1 ? String(rec[idxName] ?? '').trim() : '';
+        const rawNodesStr = idxNodes !== -1 ? String(rec[idxNodes] ?? '') : '';
+        const nodes = rawNodesStr
+          .split('|')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        // 忽略 name 與 cad_nodes 皆為空的資料列
+        if (!rawName && nodes.length === 0) continue;
+
+        const rawId = idxId !== -1 ? String(rec[idxId] ?? '').trim() : '';
+        const idText = rawId && !/^(nan|null|undefined)$/i.test(rawId)
+          ? rawId
+          : String(result.length + 1);
+
+        const spec = idxSpec !== -1 ? String(rec[idxSpec] ?? '').trim() : '';
+        const rawQty = idxQty !== -1 ? String(rec[idxQty] ?? '').trim() : '';
+        const qty = rawQty !== '' ? rawQty : (nodes.length > 0 ? String(nodes.length) : '');
+        const group = idxGroup !== -1 ? String(rec[idxGroup] ?? '').trim() : '';
+        const note = idxNote !== -1 ? String(rec[idxNote] ?? '').trim() : '';
+
+        result.push({
+          key: `p_${result.length + 1}`,
+          id: idText,
+          name: rawName,
+          spec,
+          qty,
+          group,
+          note,
+          nodes,
+        });
+      }
+
+      return result;
+    }
+
+    async function fetchPartsCsv(csvUrl) {
+      if (!csvUrl) return [];
+      try {
+        const res = await fetch(csvUrl, { cache: 'no-store' });
+        if (!res.ok) {
+          console.warn(`[零件表] 無法讀取 ${csvUrl}（HTTP ${res.status}），將以純 3D 模式顯示。`);
+          return [];
+        }
+        const text = await res.text();
+        const parsed = parsePartsFromCsv(text);
+        if (parsed.length === 0) {
+          console.warn(`[零件表] ${csvUrl} 沒有有效零件資料，將以純 3D 模式顯示。`);
+        }
+        return parsed;
+      } catch (err) {
+        console.warn(`[零件表] 讀取 ${csvUrl} 時發生錯誤，將以純 3D 模式顯示。`, err);
+        return [];
       }
     }
 
-    const rowMap = new Map();
-    const partMeshes = new Map(PARTS.map((p) => [p.id, []]));
-    const meshToPart = new Map();
+    // =========================================================================
+    // 零件狀態與顯示輔助函式
+    // =========================================================================
+    let parts = [];
+    let partByKey = new Map();
+    let nodeNameToPart = new Map();
+    let rowMap = new Map();
+    let partMeshes = new Map();
+    let meshToPart = new Map();
+    let allModelMeshes = [];
+    let interactiveMeshes = [];
+
     const originalMaterials = new Map();
     const selectedMatCache = new Map();
     const hoverMatCache = new Map();
-    let allModelMeshes = [];
-    let interactiveMeshes = [];
+    const groupMatCache = new Map();
 
     let loadedRoot = null;
     let modelLoaded = false;
     let modelMaxDim = 1;
-    let selectedPartId = null;
-    let hoveredPartId = null;
+    let selectedPartKey = null;
+    let hoveredPartKey = null;
+    let activeGroup = null; // null 表示「全部」
+    let fadeOthers = false;
+    let activeBlobUrls = [];
+    let pendingLocalFiles = new Map();
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    function hasValidParts() {
+      return parts.length > 0;
+    }
+
     function formatDisplayName(part) {
-      return part.spec ? `${part.name}（${part.spec}）` : part.name;
+      const base = part.name || `#${part.id}`;
+      return part.spec ? `${base}（${part.spec}）` : base;
     }
 
     function formatCopyText(part) {
-      return part.spec
-        ? `#${part.id} ${part.name} (${part.spec}) ×${part.qty}`
-        : `#${part.id} ${part.name} ×${part.qty}`;
+      const nameSegment = part.spec ? `${part.name} (${part.spec})` : part.name;
+      const qtySegment = part.qty ? ` ×${part.qty}` : '';
+      return `#${part.id} ${nameSegment}${qtySegment}`.trim();
     }
 
     async function copyToClipboard(text) {
@@ -920,7 +1295,7 @@
           await navigator.clipboard.writeText(text);
           return true;
         } catch {
-          // 降級使用 textarea 複製
+          // 降級使用 textarea
         }
       }
       const textarea = document.createElement('textarea');
@@ -963,7 +1338,7 @@
       btn._copyTimer = window.setTimeout(() => {
         btn.classList.remove('copied');
         if (labelEl) {
-          labelEl.textContent = '複製';
+          labelEl.textContent = '複製資訊';
         } else {
           btn.innerHTML = ICON_COPY_SVG;
         }
@@ -971,88 +1346,254 @@
     }
 
     // =========================================================================
-    // 建立右側零件表格（編號 / 名稱與規格 / 數量）
+    // 套用動態 CSV 零件資料（含「無 CSV 隱藏表格、3D 滿版」狀態切換）
     // =========================================================================
-    for (const part of PARTS) {
-      const tr = document.createElement('tr');
-      tr.className = 'part-row';
-      tr.dataset.partId = String(part.id);
-      tr.tabIndex = 0;
-
-      const tdId = document.createElement('td');
-      tdId.className = 'col-id';
-      tdId.textContent = String(part.id);
-
-      const tdName = document.createElement('td');
-      tdName.className = 'col-name';
-
-      const nameInner = document.createElement('div');
-      nameInner.className = 'name-cell-inner';
-
-      const nameWrap = document.createElement('span');
-      nameWrap.className = 'name-text';
-      nameWrap.title = formatDisplayName(part);
-
-      const nameMain = document.createElement('span');
-      nameMain.className = 'name-main';
-      nameMain.textContent = part.name;
-      nameWrap.appendChild(nameMain);
-
-      if (part.spec) {
-        const nameSpec = document.createElement('span');
-        nameSpec.className = 'name-spec';
-        nameSpec.textContent = `（${part.spec}）`;
-        nameWrap.appendChild(nameSpec);
+    function applyPartsData(nextParts) {
+      parts = Array.isArray(nextParts) ? nextParts : [];
+      partByKey = new Map(parts.map((p) => [p.key, p]));
+      nodeNameToPart = new Map();
+      for (const part of parts) {
+        for (const nodeName of part.nodes) {
+          if (!nodeNameToPart.has(nodeName)) {
+            nodeNameToPart.set(nodeName, part);
+          }
+        }
       }
 
-      const rowCopyBtn = document.createElement('button');
-      rowCopyBtn.type = 'button';
-      rowCopyBtn.className = 'row-copy-btn';
-      rowCopyBtn.title = `複製 ${formatCopyText(part)}`;
-      rowCopyBtn.setAttribute('aria-label', `複製 ${part.name} 資訊`);
-      rowCopyBtn.innerHTML = ICON_COPY_SVG;
-      rowCopyBtn.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        const ok = await copyToClipboard(formatCopyText(part));
-        if (ok) flashCopyButton(rowCopyBtn, null);
-      });
+      selectedPartKey = null;
+      hoveredPartKey = null;
+      activeGroup = null;
+      fadeOthers = false;
+      searchInput.value = '';
+      searchClearBtn.classList.remove('visible');
+      container.classList.remove('is-hovering');
 
-      nameInner.append(nameWrap, rowCopyBtn);
-      tdName.appendChild(nameInner);
+      const enabled = hasValidParts();
+      workspace.classList.toggle('no-parts', !enabled);
+      tablePane.hidden = !enabled;
+      pillBar.hidden = !enabled;
+      syncSubHeaderState();
 
-      const tdQty = document.createElement('td');
-      tdQty.className = 'col-qty';
-      tdQty.textContent = String(part.qty);
+      rebuildGroupChips();
+      rebuildTableRows();
+      bindMeshesToParts();
+      updatePillUI();
+      applyMaterialStates();
 
-      tr.append(tdId, tdName, tdQty);
+      // 版面寬高切換後重算 3D 畫布尺寸
+      requestAnimationFrame(() => resize());
+    }
 
-      tr.addEventListener('click', (e) => {
-        if (e.detail >= 2) {
-          selectPart(part, false);
-          focusOnPart(part);
-          return;
+    function rebuildGroupChips() {
+      groupStrip.innerHTML = '';
+      const uniqueGroups = [];
+      const seen = new Set();
+      for (const part of parts) {
+        if (part.group && !seen.has(part.group)) {
+          seen.add(part.group);
+          uniqueGroups.push(part.group);
         }
-        if (selectedPartId === part.id) {
-          clearSelection();
-        } else {
-          selectPart(part, false);
-        }
-      });
+      }
 
-      tr.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          if (selectedPartId === part.id) {
+      // 若整份 CSV 所有資料列的 group 皆為空，隱藏整個群組篩選膠囊列
+      if (uniqueGroups.length === 0) {
+        groupStrip.hidden = true;
+        activeGroup = null;
+        return;
+      }
+
+      groupStrip.hidden = false;
+      const items = [{ label: '全部', value: null }, ...uniqueGroups.map((g) => ({ label: g, value: g }))];
+
+      for (const item of items) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'group-chip';
+        btn.setAttribute('role', 'tab');
+        const isActive = activeGroup === item.value;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.textContent = item.label;
+        btn.addEventListener('click', () => {
+          if (activeGroup === item.value) return;
+          activeGroup = item.value;
+
+          // 若目前選取的零件不屬於新群組，清除單顆選取以呈現整組高亮
+          if (activeGroup !== null && selectedPartKey !== null) {
+            const selPart = partByKey.get(selectedPartKey);
+            if (!selPart || selPart.group !== activeGroup) {
+              selectedPartKey = null;
+            }
+          }
+
+          updateGroupChipStates();
+          applyTableFilters();
+          updatePillUI();
+          applyMaterialStates();
+        });
+        groupStrip.appendChild(btn);
+      }
+    }
+
+    function updateGroupChipStates() {
+      const chips = groupStrip.querySelectorAll('.group-chip');
+      chips.forEach((chip, idx) => {
+        const isActive = (idx === 0 && activeGroup === null) || (idx > 0 && chip.textContent === activeGroup);
+        chip.classList.toggle('active', isActive);
+        chip.setAttribute('aria-selected', String(isActive));
+      });
+    }
+
+    function rebuildTableRows() {
+      tbody.innerHTML = '';
+      rowMap.clear();
+
+      if (!hasValidParts()) return;
+
+      const frag = document.createDocumentFragment();
+      for (const part of parts) {
+        const tr = document.createElement('tr');
+        tr.className = 'part-row';
+        tr.dataset.partKey = part.key;
+        tr.tabIndex = 0;
+
+        const tdId = document.createElement('td');
+        tdId.className = 'col-id';
+        tdId.textContent = part.id;
+
+        const tdName = document.createElement('td');
+        tdName.className = 'col-name';
+
+        const nameInner = document.createElement('div');
+        nameInner.className = 'name-cell-inner';
+
+        const nameStack = document.createElement('div');
+        nameStack.className = 'name-stack';
+
+        const nameMain = document.createElement('span');
+        nameMain.className = 'name-main';
+        nameMain.textContent = part.name;
+        nameMain.title = part.name;
+        nameStack.appendChild(nameMain);
+
+        // note 有填寫時才顯示於名稱下方，空白則不建立元素
+        if (part.note) {
+          const nameNote = document.createElement('span');
+          nameNote.className = 'name-note';
+          nameNote.textContent = part.note;
+          nameNote.title = part.note;
+          nameStack.appendChild(nameNote);
+        }
+
+        const rowCopyBtn = document.createElement('button');
+        rowCopyBtn.type = 'button';
+        rowCopyBtn.className = 'row-copy-btn';
+        rowCopyBtn.title = `複製 ${formatCopyText(part)}`;
+        rowCopyBtn.setAttribute('aria-label', `複製 ${part.name || part.id} 資訊`);
+        rowCopyBtn.innerHTML = ICON_COPY_SVG;
+        rowCopyBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const ok = await copyToClipboard(formatCopyText(part));
+          if (ok) flashCopyButton(rowCopyBtn, null);
+        });
+
+        nameInner.append(nameStack, rowCopyBtn);
+        tdName.appendChild(nameInner);
+
+        // spec 空白直接留空，絕不填寫 "-" / "無" / "N/A"
+        const tdSpec = document.createElement('td');
+        tdSpec.className = 'col-spec';
+        tdSpec.textContent = part.spec;
+        if (part.spec) tdSpec.title = part.spec;
+
+        const tdQty = document.createElement('td');
+        tdQty.className = 'col-qty';
+        tdQty.textContent = part.qty;
+
+        tr.append(tdId, tdName, tdSpec, tdQty);
+
+        tr.addEventListener('click', (e) => {
+          if (e.detail >= 2) {
+            selectPart(part, false);
+            focusOnPart(part);
+            return;
+          }
+          if (selectedPartKey === part.key) {
             clearSelection();
           } else {
             selectPart(part, false);
           }
-        }
-      });
+        });
 
-      tbody.appendChild(tr);
-      rowMap.set(part.id, tr);
+        tr.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (selectedPartKey === part.key) {
+              clearSelection();
+            } else {
+              selectPart(part, false);
+            }
+          }
+        });
+
+        frag.appendChild(tr);
+        rowMap.set(part.key, tr);
+      }
+
+      tbody.appendChild(frag);
+      applyTableFilters();
     }
+
+    function applyTableFilters() {
+      const existingEmpty = tbody.querySelector('.table-empty-row');
+      if (existingEmpty) existingEmpty.remove();
+
+      if (!hasValidParts()) return;
+
+      const q = searchInput.value.trim().toLowerCase().replace(/^#/, '');
+      let visibleCount = 0;
+
+      for (const part of parts) {
+        const tr = rowMap.get(part.key);
+        if (!tr) continue;
+
+        const matchGroup = activeGroup === null || part.group === activeGroup;
+        // 搜尋範圍僅限客戶可見欄位，嚴格排除 drawing_no 與 cad_nodes
+        const matchQuery =
+          !q ||
+          part.id.toLowerCase().includes(q) ||
+          part.name.toLowerCase().includes(q) ||
+          part.spec.toLowerCase().includes(q) ||
+          part.group.toLowerCase().includes(q) ||
+          part.note.toLowerCase().includes(q);
+
+        const visible = matchGroup && matchQuery;
+        tr.hidden = !visible;
+        if (visible) visibleCount += 1;
+      }
+
+      if (visibleCount === 0) {
+        const emptyTr = document.createElement('tr');
+        emptyTr.className = 'table-empty-row';
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.textContent = '找不到符合條件的零件';
+        emptyTr.appendChild(td);
+        tbody.appendChild(emptyTr);
+      }
+    }
+
+    searchInput.addEventListener('input', () => {
+      searchClearBtn.classList.toggle('visible', searchInput.value.length > 0);
+      applyTableFilters();
+    });
+
+    searchClearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchClearBtn.classList.remove('visible');
+      applyTableFilters();
+      searchInput.focus();
+    });
 
     // =========================================================================
     // Three.js 場景、燈光與渲染器設定
@@ -1086,22 +1627,16 @@
     renderer.toneMappingExposure = 1.12;
     container.appendChild(renderer.domElement);
 
-    renderer.domElement.addEventListener('webglcontextlost', (e) => {
-      e.preventDefault();
-    });
-    renderer.domElement.addEventListener('webglcontextrestored', () => {
-      requestRender();
-    });
+    renderer.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    renderer.domElement.addEventListener('webglcontextrestored', () => requestRender());
 
-    // RoomEnvironment 柔和棚拍反射，讓金屬軸承與主軸有自然高光
+    // RoomEnvironment 柔和棚拍反射，讓深色膠輪與金屬軸承都有清楚明暗層次
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = 0.9;
     pmrem.dispose();
 
-    // 三點棚拍光＋半球補光：確保深色膠輪不死黑、金屬層次俐落分明
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd8d8df, 0.85);
-    scene.add(hemiLight);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d8df, 0.85));
 
     const keyLight = new THREE.DirectionalLight(0xfffcf7, 1.35);
     keyLight.position.set(5, 7, 6);
@@ -1115,6 +1650,26 @@
     rimLight.position.set(-3, 5, -6);
     scene.add(rimLight);
 
+    const ghostMaterial = new THREE.MeshStandardMaterial({
+      color: 0xd6d6dc,
+      roughness: 0.78,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+
+    const ghostHoverMaterial = new THREE.MeshStandardMaterial({
+      color: 0xa8ccf0,
+      roughness: 0.62,
+      metalness: 0.08,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.07;
@@ -1124,7 +1679,7 @@
     controls.screenSpacePanning = true;
 
     // =========================================================================
-    // 相機取景與平滑動畫（按需渲染，零每幀 GC）
+    // 相機取景、聚焦與平滑動畫（按需渲染）
     // =========================================================================
     const defaultCamPos = new THREE.Vector3(1, 0.5, 1);
     const defaultTarget = new THREE.Vector3();
@@ -1191,7 +1746,9 @@
     }
 
     function frameModel(root, instant = true) {
+      if (!root) return;
       resize();
+      root.updateMatrixWorld(true);
       _box.setFromObject(root);
       if (_box.isEmpty()) return;
 
@@ -1222,7 +1779,7 @@
 
     function focusOnPart(part) {
       if (!modelLoaded || !part) return;
-      const targets = partMeshes.get(part.id);
+      const targets = partMeshes.get(part.key);
       if (!targets || targets.length === 0) return;
 
       _box.makeEmpty();
@@ -1234,7 +1791,6 @@
       _box.getSize(_size);
       _box.getCenter(_center);
 
-      // 沿用目前觀察方向拉近，減少視角突變造成的不適感
       _dir.subVectors(camera.position, controls.target);
       if (_dir.lengthSq() < 1e-6) {
         _dir.set(1, 0.38, 0.55);
@@ -1249,23 +1805,22 @@
     }
 
     focusBtn.addEventListener('click', () => {
-      if (selectedPartId !== null) {
-        focusOnPart(partById.get(selectedPartId));
+      if (selectedPartKey !== null) {
+        focusOnPart(partByKey.get(selectedPartKey));
       }
     });
 
     copyBtn.addEventListener('click', async () => {
-      if (selectedPartId === null) return;
-      const part = partById.get(selectedPartId);
+      if (selectedPartKey === null) return;
+      const part = partByKey.get(selectedPartKey);
       if (!part) return;
       const ok = await copyToClipboard(formatCopyText(part));
       if (ok) flashCopyButton(copyBtn, copyBtnText);
     });
 
     // =========================================================================
-    // 按需渲染排程（支援軟體 WebGL 節流與阻尼收斂）
+    // 按需渲染排程與 ResizeObserver
     // =========================================================================
-    let frameId = 0;
     let renderBusy = false;
     let renderDirty = false;
 
@@ -1277,15 +1832,15 @@
         const poll = () => {
           const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
           if (state === gl.UNSIGNALED) {
-            frameId = window.setTimeout(poll, 5);
+            window.setTimeout(poll, 5);
           } else {
             if (sync) gl.deleteSync(sync);
-            frameId = window.setTimeout(cb, 50);
+            window.setTimeout(cb, 50);
           }
         };
-        frameId = window.setTimeout(poll, 5);
+        window.setTimeout(poll, 5);
       } else {
-        frameId = window.setTimeout(cb, 50);
+        window.setTimeout(cb, 50);
       }
     }
 
@@ -1295,7 +1850,7 @@
         return;
       }
       renderBusy = true;
-      frameId = requestAnimationFrame((now) => {
+      requestAnimationFrame((now) => {
         renderDirty = false;
         let needMoreFrames = false;
 
@@ -1341,11 +1896,8 @@
           }
         };
 
-        if (isSoftwareGl) {
-          afterSoftwareDraw(done);
-        } else {
-          done();
-        }
+        if (isSoftwareGl) afterSoftwareDraw(done);
+        else done();
       });
     }
 
@@ -1363,16 +1915,16 @@
     resize();
 
     // =========================================================================
-    // 材質狀態管理（原始 / 懸停預覽 / 選取高亮）
+    // 材質狀態管理（單顆選取、群組高亮、淡化其他、Hover 預覽）
     // =========================================================================
     function createTintedMaterial(orig, intensity) {
       const clone = orig.clone();
       clone.side = THREE.DoubleSide;
       if ('emissive' in clone && clone.emissive) {
-        clone.emissive.setHex(CONFIG.accentHex);
+        clone.emissive.setHex(CONFIG.ACCENT_HEX);
         clone.emissiveIntensity = intensity;
       } else if ('color' in clone && clone.color) {
-        clone.color.lerp(new THREE.Color(CONFIG.accentHex), Math.min(intensity * 1.4, 0.75));
+        clone.color.lerp(new THREE.Color(CONFIG.ACCENT_HEX), Math.min(intensity * 1.4, 0.75));
       }
       return clone;
     }
@@ -1393,21 +1945,62 @@
     function applyMaterialStates() {
       if (!modelLoaded) return;
 
+      const enabled = hasValidParts();
+      const hasGroupFilter = enabled && activeGroup !== null;
+      const hasSelection = enabled && selectedPartKey !== null;
+
       for (const mesh of allModelMeshes) {
         const part = meshToPart.get(mesh);
         const origMat = originalMaterials.get(mesh);
-        const isSelected = part !== undefined && part.id === selectedPartId;
-        const isHovered = part !== undefined && part.id === hoveredPartId;
 
-        if (isSelected) {
-          mesh.material = getCachedMaterial(origMat, selectedMatCache, 0.45);
-          mesh.renderOrder = 2;
-        } else if (isHovered) {
-          mesh.material = getCachedMaterial(origMat, hoverMatCache, 0.16);
-          mesh.renderOrder = 1;
-        } else {
+        if (!enabled) {
           mesh.material = origMat;
           mesh.renderOrder = 0;
+          continue;
+        }
+
+        const isSelected = part !== undefined && part.key === selectedPartKey;
+        const isHovered = part !== undefined && part.key === hoveredPartKey;
+        const inActiveGroup = hasGroupFilter && part !== undefined && part.group === activeGroup;
+
+        if (hasGroupFilter) {
+          // 群組高亮連動模式：該群組整組亮起、其餘零件半透明淡灰
+          if (isSelected) {
+            mesh.material = getCachedMaterial(origMat, selectedMatCache, 0.48);
+            mesh.renderOrder = 3;
+          } else if (inActiveGroup) {
+            if (fadeOthers && hasSelection) {
+              mesh.material = isHovered ? ghostHoverMaterial : ghostMaterial;
+              mesh.renderOrder = isHovered ? 1 : 0;
+            } else if (isHovered) {
+              mesh.material = getCachedMaterial(origMat, selectedMatCache, 0.45);
+              mesh.renderOrder = 2;
+            } else {
+              const cache = hasSelection ? hoverMatCache : groupMatCache;
+              const intensity = hasSelection ? 0.14 : 0.3;
+              mesh.material = getCachedMaterial(origMat, cache, intensity);
+              mesh.renderOrder = 2;
+            }
+          } else {
+            mesh.material = isHovered ? ghostHoverMaterial : ghostMaterial;
+            mesh.renderOrder = isHovered ? 1 : 0;
+          }
+        } else {
+          // 全部檢視模式
+          const shouldGhost = fadeOthers && hasSelection;
+          if (isSelected) {
+            mesh.material = getCachedMaterial(origMat, selectedMatCache, 0.45);
+            mesh.renderOrder = 2;
+          } else if (shouldGhost) {
+            mesh.material = isHovered ? ghostHoverMaterial : ghostMaterial;
+            mesh.renderOrder = isHovered ? 1 : 0;
+          } else if (isHovered) {
+            mesh.material = getCachedMaterial(origMat, hoverMatCache, 0.16);
+            mesh.renderOrder = 1;
+          } else {
+            mesh.material = origMat;
+            mesh.renderOrder = 0;
+          }
         }
       }
 
@@ -1415,45 +2008,77 @@
     }
 
     function updatePillUI() {
-      if (selectedPartId === null) {
-        pillBar.classList.remove('active');
-        pillLabel.textContent = CONFIG.idlePrompt;
+      if (!hasValidParts()) {
+        pillBar.hidden = true;
         return;
       }
-      const part = partById.get(selectedPartId);
+      pillBar.hidden = false;
+
+      if (selectedPartKey === null) {
+        pillBar.classList.remove('active');
+        pillLabel.textContent = CONFIG.IDLE_PROMPT;
+        pillNote.textContent = '';
+        pillNote.hidden = true;
+        return;
+      }
+
+      const part = partByKey.get(selectedPartKey);
       if (!part) return;
 
       pillBar.classList.add('active');
       pillLabel.textContent = formatDisplayName(part);
 
-      const hasMeshes = modelLoaded && (partMeshes.get(part.id)?.length || 0) > 0;
+      if (part.note) {
+        pillNote.textContent = part.note;
+        pillNote.hidden = false;
+      } else {
+        pillNote.textContent = '';
+        pillNote.hidden = true;
+      }
+
+      const hasMeshes = modelLoaded && (partMeshes.get(part.key)?.length || 0) > 0;
       focusBtn.disabled = !hasMeshes;
 
       clearTimeout(copyBtn._copyTimer);
       copyBtn.classList.remove('copied');
-      copyBtnText.textContent = '複製';
+      copyBtnText.textContent = '複製資訊';
     }
 
     function clearSelection() {
-      if (selectedPartId !== null) {
-        rowMap.get(selectedPartId)?.classList.remove('active');
+      if (selectedPartKey !== null) {
+        rowMap.get(selectedPartKey)?.classList.remove('active');
       }
-      selectedPartId = null;
+      selectedPartKey = null;
       updatePillUI();
       applyMaterialStates();
     }
 
     function selectPart(part, shouldScrollTable = true) {
-      if (selectedPartId !== null && selectedPartId !== part.id) {
-        rowMap.get(selectedPartId)?.classList.remove('active');
-      }
-      selectedPartId = part.id;
+      if (!hasValidParts() || !part) return;
 
-      const row = rowMap.get(part.id);
-      if (row) {
-        row.classList.add('active');
+      if (selectedPartKey !== null && selectedPartKey !== part.key) {
+        rowMap.get(selectedPartKey)?.classList.remove('active');
+      }
+      selectedPartKey = part.key;
+
+      // 若點選的零件不在目前搜尋／群組篩選中，自動切換讓對應列可見
+      const targetRow = rowMap.get(part.key);
+      if (shouldScrollTable && targetRow && targetRow.hidden) {
+        if (activeGroup !== null && part.group !== activeGroup) {
+          activeGroup = null;
+          updateGroupChipStates();
+        }
+        if (searchInput.value.trim()) {
+          searchInput.value = '';
+          searchClearBtn.classList.remove('visible');
+        }
+        applyTableFilters();
+      }
+
+      if (targetRow) {
+        targetRow.classList.add('active');
         if (shouldScrollTable) {
-          row.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+          targetRow.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion ? 'auto' : 'smooth' });
         }
       }
 
@@ -1461,15 +2086,16 @@
       applyMaterialStates();
     }
 
-    function setHoveredPart(partId) {
-      if (hoveredPartId === partId) return;
-      hoveredPartId = partId;
-      container.classList.toggle('is-hovering', partId !== null);
+    function setHoveredPart(partKey) {
+      if (!hasValidParts()) partKey = null;
+      if (hoveredPartKey === partKey) return;
+      hoveredPartKey = partKey;
+      container.classList.toggle('is-hovering', partKey !== null);
       applyMaterialStates();
     }
 
     // =========================================================================
-    // 模型載入、資源清理與本機檔案預覽防呆
+    // 網格與 CSV 節點綁定（未列入 CSV 的網格不可選取、不觸發 hover）
     // =========================================================================
     function findPartForMesh(mesh) {
       let cur = mesh;
@@ -1483,15 +2109,50 @@
       return null;
     }
 
+    function bindMeshesToParts() {
+      partMeshes = new Map(parts.map((p) => [p.key, []]));
+      meshToPart.clear();
+      interactiveMeshes = [];
+
+      if (!hasValidParts() || allModelMeshes.length === 0) return;
+
+      for (const mesh of allModelMeshes) {
+        const part = findPartForMesh(mesh);
+        if (part) {
+          meshToPart.set(mesh, part);
+          partMeshes.get(part.key).push(mesh);
+          interactiveMeshes.push(mesh);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 模型載入、資源清理與本機拖曳預覽防呆（含選配 .csv）
+    // =========================================================================
+    function revokeActiveBlobs() {
+      for (const url of activeBlobUrls) URL.revokeObjectURL(url);
+      activeBlobUrls = [];
+    }
+
+    function safeDecodeURI(str) {
+      try {
+        return decodeURIComponent(str);
+      } catch {
+        return str;
+      }
+    }
+
     function disposeCurrentModel() {
       cancelCameraTransition();
-      hoveredPartId = null;
-      container.classList.remove('is-hovering');
+      setHoveredPart(null);
+      clearSelection();
 
       for (const mat of selectedMatCache.values()) mat.dispose();
       for (const mat of hoverMatCache.values()) mat.dispose();
+      for (const mat of groupMatCache.values()) mat.dispose();
       selectedMatCache.clear();
       hoverMatCache.clear();
+      groupMatCache.clear();
 
       if (loadedRoot) {
         scene.remove(loadedRoot);
@@ -1516,16 +2177,17 @@
       interactiveMeshes = [];
       meshToPart.clear();
       originalMaterials.clear();
-      for (const list of partMeshes.values()) list.length = 0;
       modelLoaded = false;
     }
 
-    function mountLoadedGltf(gltf) {
+    function mountModel(gltf) {
       disposeCurrentModel();
 
       loadedRoot = gltf.scene;
       scene.add(loadedRoot);
-      loadedRoot.rotation.x = CONFIG.modelRotationX;
+
+      // 保留座標軸轉正邏輯（確保主軸維持水平不直立）
+      loadedRoot.rotation.x = CONFIG.MODEL_ROTATION_X;
       loadedRoot.updateMatrixWorld(true);
 
       loadedRoot.traverse((child) => {
@@ -1538,77 +2200,153 @@
         }
         originalMaterials.set(child, child.material);
         allModelMeshes.push(child);
-        interactiveMeshes.push(child);
-
-        const part = findPartForMesh(child);
-        if (part) {
-          meshToPart.set(child, part);
-          partMeshes.get(part.id).push(child);
-        }
       });
 
       modelLoaded = true;
+      bindMeshesToParts();
+      applyMaterialStates();
+      updatePillUI();
+
       loadingOverlay.classList.add('hidden');
       fallbackOverlay.classList.remove('visible');
       fallbackError.classList.remove('visible');
 
       frameModel(loadedRoot, true);
-      updatePillUI();
-      applyMaterialStates();
     }
 
-    // 載入主／次導覽列
-    Promise.all([
-      loadPartial(CONFIG.headerUrl, headerSlot),
-      loadPartial(CONFIG.subHeaderUrl, subHeaderSlot),
-    ]).then(() => {
-      bindSubHeaderControls();
-      resize();
-    });
-
-    // 載入預設模型（失敗時僅顯示本機拖曳預覽卡片，成功時完全隱藏）
-    new GLTFLoader().load(
-      CONFIG.modelUrl,
-      (gltf) => {
-        mountLoadedGltf(gltf);
-      },
-      undefined,
-      () => {
-        loadingOverlay.classList.add('hidden');
-        fallbackOverlay.classList.add('visible');
-        updatePillUI();
-      }
-    );
-
-    // 本機檔案載入（相容單檔 .glb、內嵌式 .gltf、以及 .gltf + .bin 多檔同時選取/拖曳）
-    let activeBlobUrls = [];
-
-    function revokeActiveBlobs() {
-      for (const url of activeBlobUrls) {
-        URL.revokeObjectURL(url);
-      }
-      activeBlobUrls = [];
-    }
-
-    function loadLocalFiles(fileList) {
-      const files = Array.from(fileList || []);
-      if (files.length === 0) return;
-
-      const mainFile = files.find((f) => /\.(glb|gltf)$/i.test(f.name));
-      if (!mainFile) {
-        fallbackError.textContent = '請選擇副檔名為 .glb 或 .gltf 的 3D 模型檔。';
+    function showFallback(errorMessage = '') {
+      loadingOverlay.classList.add('hidden');
+      fallbackOverlay.classList.add('visible');
+      if (errorMessage) {
+        fallbackError.textContent = errorMessage;
         fallbackError.classList.add('visible');
+      } else {
+        fallbackError.classList.remove('visible');
+      }
+    }
+
+    async function loadDefaultBundle() {
+      loadingOverlay.classList.remove('hidden');
+      fallbackOverlay.classList.remove('visible');
+
+      const csvUrl = resolveCsvUrl(CONFIG.MODEL_URL, CONFIG.CSV_URL);
+
+      // 並行載入 3D 模型與同資料夾同名 .csv
+      const csvPromise = fetchPartsCsv(csvUrl);
+      const modelPromise = new Promise((resolve, reject) => {
+        new GLTFLoader().load(CONFIG.MODEL_URL, resolve, undefined, reject);
+      });
+
+      const [parsedParts, modelResult] = await Promise.all([
+        csvPromise,
+        modelPromise.then(
+          (gltf) => ({ ok: true, gltf }),
+          (err) => ({ ok: false, err })
+        ),
+      ]);
+
+      applyPartsData(parsedParts);
+
+      if (modelResult.ok) {
+        mountModel(modelResult.gltf);
+      } else {
+        console.warn('[3D 模型] 預設模型載入失敗，已顯示本機檔案預覽面板。', modelResult.err);
+        showFallback();
+      }
+    }
+
+    async function detectMissingGltfExternals(gltfFile, fileMap) {
+      if (!/\.gltf$/i.test(gltfFile.name)) return [];
+      try {
+        const json = JSON.parse(await gltfFile.text());
+        const uris = [];
+        for (const buf of json.buffers || []) {
+          if (buf.uri && !buf.uri.startsWith('data:')) uris.push(buf.uri);
+        }
+        for (const img of json.images || []) {
+          if (img.uri && !img.uri.startsWith('data:')) uris.push(img.uri);
+        }
+        const missing = [];
+        for (const rawUri of uris) {
+          const decoded = safeDecodeURI(rawUri.split('?')[0].split('#')[0]);
+          const base = decoded.split('/').pop();
+          if (base && !fileMap.has(base) && !fileMap.has(base.toLowerCase())) {
+            missing.push(base);
+          }
+        }
+        return Array.from(new Set(missing));
+      } catch {
+        return [];
+      }
+    }
+
+    async function loadLocalFiles(fileList) {
+      const incoming = Array.from(fileList || []);
+      if (incoming.length === 0) return;
+
+      // 若已載入模型且使用者單獨拖曳一個 .csv 檔，直接套用該 CSV
+      if (modelLoaded && incoming.length === 1 && /\.csv$/i.test(incoming[0].name)) {
+        try {
+          const text = await incoming[0].text();
+          applyPartsData(parsePartsFromCsv(text));
+        } catch (err) {
+          console.warn('[零件表] 讀取本機 CSV 失敗。', err);
+          applyPartsData([]);
+        }
         return;
       }
 
-      fallbackError.classList.remove('visible');
+      const hasMainInIncoming = incoming.some((f) => /\.(glb|gltf)$/i.test(f.name));
+      if (hasMainInIncoming) {
+        pendingLocalFiles.clear();
+      }
+      for (const f of incoming) {
+        pendingLocalFiles.set(f.name, f);
+        pendingLocalFiles.set(f.name.toLowerCase(), f);
+      }
+
+      const uniqueFiles = Array.from(new Set(pendingLocalFiles.values()));
+      const mainFile = uniqueFiles.find((f) => /\.(glb|gltf)$/i.test(f.name));
+      if (!mainFile) {
+        showFallback('請選取副檔名為 .glb 或 .gltf 的 3D 模型檔案');
+        return;
+      }
+
+      const missing = await detectMissingGltfExternals(mainFile, pendingLocalFiles);
+      if (missing.length > 0) {
+        showFallback(`缺少外部資源：${missing.join('、')}，請一併選取或補選對應檔案`);
+        return;
+      }
+
+      // 檢查是否有同時附帶 .csv（優先匹配同檔名 .csv，其次取任一附帶的 .csv）
+      const modelStem = mainFile.name.replace(/\.(glb|gltf)$/i, '').toLowerCase();
+      const csvFiles = uniqueFiles.filter((f) => /\.csv$/i.test(f.name));
+      const matchedCsvFile =
+        csvFiles.find((f) => f.name.replace(/\.csv$/i, '').toLowerCase() === modelStem) ||
+        csvFiles[0] ||
+        null;
+
+      let localParts = [];
+      if (matchedCsvFile) {
+        try {
+          const csvText = await matchedCsvFile.text();
+          localParts = parsePartsFromCsv(csvText);
+        } catch (err) {
+          console.warn('[零件表] 解析本機 CSV 失敗，將以純 3D 模式顯示。', err);
+          localParts = [];
+        }
+      }
+
       loadingOverlay.classList.remove('hidden');
+      fallbackError.classList.remove('visible');
 
       revokeActiveBlobs();
       const blobMap = new Map();
-      for (const file of files) {
+      const knownBlobUrls = new Set();
+      for (const file of uniqueFiles) {
         const url = URL.createObjectURL(file);
         activeBlobUrls.push(url);
+        knownBlobUrls.add(url);
         blobMap.set(file.name, url);
         blobMap.set(file.name.toLowerCase(), url);
       }
@@ -1616,27 +2354,26 @@
       const mainUrl = blobMap.get(mainFile.name);
       const manager = new THREE.LoadingManager();
       manager.setURLModifier((url) => {
-        if (url === mainUrl || url.startsWith('blob:') || url.startsWith('data:')) {
+        if (knownBlobUrls.has(url) || url.startsWith('data:')) {
           return url;
         }
-        const clean = decodeURIComponent(url.split('?')[0].split('#')[0]);
-        const baseName = clean.split('/').pop();
-        return blobMap.get(baseName) || blobMap.get(baseName?.toLowerCase()) || url;
+        const clean = safeDecodeURI(url.split('?')[0].split('#')[0]);
+        const base = clean.split('/').pop();
+        return blobMap.get(base) || blobMap.get(base?.toLowerCase()) || url;
       });
 
       new GLTFLoader(manager).load(
         mainUrl,
         (gltf) => {
-          mountLoadedGltf(gltf);
-          revokeActiveBlobs();
+          applyPartsData(localParts);
+          mountModel(gltf);
+          pendingLocalFiles.clear();
         },
         undefined,
-        () => {
+        (err) => {
+          console.warn('[3D 模型] 本機檔案載入失敗。', err);
           revokeActiveBlobs();
-          loadingOverlay.classList.add('hidden');
-          fallbackOverlay.classList.add('visible');
-          fallbackError.textContent = '無法解析此檔案。若 .gltf 引用外部 .bin，請一併選取或拖曳。';
-          fallbackError.classList.add('visible');
+          showFallback('模型載入失敗，請確認 .gltf 與對應的 .bin 檔案皆已選取');
         }
       );
     }
@@ -1647,7 +2384,9 @@
     });
 
     fileInput.addEventListener('change', (e) => {
-      loadLocalFiles(e.target.files);
+      if (e.target.files?.length) {
+        loadLocalFiles(e.target.files);
+      }
     });
 
     let dragCounter = 0;
@@ -1668,9 +2407,7 @@
       if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
       e.preventDefault();
       dragCounter = Math.max(0, dragCounter - 1);
-      if (dragCounter === 0) {
-        viewerPane.classList.remove('drag-active');
-      }
+      if (dragCounter === 0) viewerPane.classList.remove('drag-active');
     });
 
     viewerPane.addEventListener('drop', (e) => {
@@ -1682,25 +2419,40 @@
       }
     });
 
+    window.addEventListener('beforeunload', revokeActiveBlobs);
+
     // =========================================================================
-    // 3D 點選、雙擊聚焦與桌機 Hover 預覽
+    // 3D 射線點選、雙擊聚焦與桌機 Hover 預覽
     // =========================================================================
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
     let isPointerDown = false;
     let lastHoverCheck = 0;
-    let lastTap = { partId: null, time: 0, x: 0, y: 0 };
+    let lastTap = { key: null, time: 0, x: 0, y: 0 };
 
     function pickPartAtEvent(e) {
-      if (!modelLoaded || interactiveMeshes.length === 0) return null;
+      if (!modelLoaded || !hasValidParts() || allModelMeshes.length === 0) return null;
       const rect = renderer.domElement.getBoundingClientRect();
       if (!rect.width || !rect.height) return null;
+
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+      const hits = raycaster.intersectObjects(allModelMeshes, false);
       if (hits.length === 0) return null;
+
+      // 群組高亮模式下，優先點選該群組內的零件（便於穿透半透明外殼點選內部零件）
+      if (activeGroup !== null) {
+        const groupHit = hits.find((h) => {
+          const p = meshToPart.get(h.object);
+          return p && p.group === activeGroup;
+        });
+        if (groupHit) return meshToPart.get(groupHit.object) || null;
+      }
+
+      // 最表層命中若為未列於 CSV 的網格，直接忽略（不可點選、不觸發 hover）
       return meshToPart.get(hits[0].object) || null;
     }
 
@@ -1712,13 +2464,13 @@
     });
 
     renderer.domElement.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || isPointerDown || !modelLoaded) return;
+      if (e.pointerType !== 'mouse' || isPointerDown || !modelLoaded || !hasValidParts()) return;
       const now = performance.now();
       if (now - lastHoverCheck < 35) return;
       lastHoverCheck = now;
 
       const part = pickPartAtEvent(e);
-      setHoveredPart(part ? part.id : null);
+      setHoveredPart(part ? part.key : null);
     });
 
     renderer.domElement.addEventListener('pointerleave', () => {
@@ -1732,6 +2484,9 @@
       isPointerDown = false;
       container.classList.remove('is-dragging');
 
+      // 無 CSV 時點擊模型不做任何反應
+      if (!hasValidParts()) return;
+
       const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
       if (moved > 6) return;
 
@@ -1739,33 +2494,47 @@
       if (part) {
         const now = performance.now();
         const isDoubleTap =
-          lastTap.partId === part.id &&
+          lastTap.key === part.key &&
           now - lastTap.time < 340 &&
           Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 22;
 
         selectPart(part, true);
-
         if (isDoubleTap) {
           focusOnPart(part);
-          lastTap = { partId: null, time: 0, x: 0, y: 0 };
+          lastTap = { key: null, time: 0, x: 0, y: 0 };
         } else {
-          lastTap = { partId: part.id, time: now, x: e.clientX, y: e.clientY };
+          lastTap = { key: part.key, time: now, x: e.clientX, y: e.clientY };
         }
         return;
       }
 
-      lastTap = { partId: null, time: 0, x: 0, y: 0 };
+      lastTap = { key: null, time: 0, x: 0, y: 0 };
       clearSelection();
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && selectedPartId !== null) {
-        clearSelection();
+      if (e.key === 'Escape') {
+        if (document.activeElement === searchInput && searchInput.value) {
+          searchInput.value = '';
+          searchClearBtn.classList.remove('visible');
+          applyTableFilters();
+        } else if (selectedPartKey !== null) {
+          clearSelection();
+        }
       }
     });
 
-    // 初始畫面渲染
-    requestRender();
+    // =========================================================================
+    // 啟動初始化（並行載入共用導覽列、次導覽列、3D 模型與同檔名 CSV）
+    // =========================================================================
+    Promise.all([
+      loadPartial(CONFIG.HEADER_URL, headerSlot),
+      loadPartial(CONFIG.SUB_HEADER_URL, subHeaderSlot).then((ok) => {
+        if (ok) bindSubHeaderControls();
+      }),
+    ]).then(() => resize());
+
+    loadDefaultBundle();
   </script>
 </body>
 </html>
