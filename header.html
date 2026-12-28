@@ -1,4 +1,4 @@
-<!-- 全站共用主導覽列：mh-support/header.html -->
+<!-- 全站共用主導覽列：./header.html -->
 <style>
   .mh-header {
     flex-shrink: 0;
@@ -15,9 +15,9 @@
 
   .mh-brand {
     display: inline-flex;
-    align-items: flex-end;
-    gap: 10px;
+    align-items: center;
     min-width: 0;
+    max-width: 100%;
     text-decoration: none;
     color: inherit;
   }
@@ -26,42 +26,155 @@
     display: block;
     height: 20px;
     width: auto;
+    max-width: 100%;
+    object-fit: contain;
     flex-shrink: 0;
-    margin-bottom: 1px;
-  }
-
-  .mh-brand-title {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-    min-width: 0;
-    font-size: 15.5px;
-    line-height: 1;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .mh-brand-company {
-    font-weight: 700;
-    color: #1d1d1f;
-    flex-shrink: 0;
-  }
-
-  .mh-brand-dept {
-    font-weight: 400;
-    color: #6e6e73;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   /* 預留右側主導覽區（未來可加入操作手冊、技術資料等連結） */
   .mh-header-nav {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 14px;
     flex-shrink: 0;
+  }
+
+  /* 語系切換下拉選單 */
+  .mh-lang-dropdown {
+    position: relative;
+  }
+
+  .mh-lang-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 9px 0 10px;
+    border-radius: 999px;
+    border: 1px solid #d2d2d7;
+    background: #ffffff;
+    color: #1d1d1f;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    transition: border-color 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mh-lang-trigger:hover {
+    border-color: #b0b0b8;
+    background: #fbfbfd;
+  }
+
+  .mh-lang-dropdown.is-open .mh-lang-trigger,
+  .mh-lang-trigger:focus-visible {
+    outline: none;
+    border-color: #0071e3;
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.16);
+  }
+
+  .mh-lang-globe {
+    width: 13px;
+    height: 13px;
+    color: #6e6e73;
+    flex-shrink: 0;
+  }
+
+  .mh-lang-chevron {
+    width: 12px;
+    height: 12px;
+    color: #6e6e73;
+    flex-shrink: 0;
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                color 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mh-lang-dropdown.is-open .mh-lang-chevron {
+    transform: rotate(180deg);
+    color: #0071e3;
+  }
+
+  .mh-lang-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 148px;
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
+    z-index: 80;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-4px) scale(0.98);
+    transform-origin: top right;
+    transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0.16s;
+  }
+
+  .mh-lang-dropdown.is-open .mh-lang-menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  .mh-lang-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #1d1d1f;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.3;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+                color 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mh-lang-option:hover,
+  .mh-lang-option:focus-visible {
+    outline: none;
+    background: #f5f5f7;
+  }
+
+  .mh-lang-option[aria-selected="true"] {
+    background: rgba(0, 113, 227, 0.08);
+    color: #0071e3;
+    font-weight: 600;
+  }
+
+  .mh-lang-option[aria-selected="true"]:hover {
+    background: rgba(0, 113, 227, 0.12);
+  }
+
+  .mh-lang-check {
+    width: 14px;
+    height: 14px;
+    color: #0071e3;
+    flex-shrink: 0;
+    opacity: 0;
+  }
+
+  .mh-lang-option[aria-selected="true"] .mh-lang-check {
+    opacity: 1;
   }
 
   @media (max-width: 768px) {
@@ -71,33 +184,88 @@
       gap: 10px;
     }
 
-    .mh-brand {
-      gap: 8px;
-    }
-
     .mh-brand-logo {
-      height: 18px;
+      height: 22px;
     }
 
-    .mh-brand-title {
-      font-size: 14.5px;
+    .mh-lang-trigger {
+      height: 26px;
+      padding: 0 8px 0 9px;
+      font-size: 12px;
       gap: 5px;
+    }
+
+    .mh-lang-menu {
+      min-width: 140px;
+    }
+
+    .mh-lang-option {
+      padding: 9px 10px;
+      font-size: 13.5px;
     }
   }
 </style>
 
 <header class="mh-header">
   <div class="mh-brand">
-    <svg class="mh-brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 65.52 35.55" aria-hidden="true">
-      <path fill="#d80c18" d="M32.87,0s-.07,0-.11,0-.07,0-.11,0C14.62,0,0,8.58,0,19.17c0,2.44,1.67,5.37,5.32,6.01-3.04-2.09-2.96-4.77-2.85-5.86,.69-6.93,13.11-15.23,30.18-15.23,.04,0,.07,0,.11,0h0s.07,0,.11,0c17.06,0,29.49,8.31,30.18,15.23,.11,1.09,.19,3.77-2.85,5.86,3.65-.65,5.32-3.57,5.32-6.01C65.52,8.58,50.9,0,32.87,0Zm17.76,22.04c-.32,.84-1.12,.99-1.45,1.01h-3.34c-1-.04-1-.69-.93-1.01l2.27-7.08h-6.31l-4.04,12.59c-.68,1.67-1.99,2.09-2.96,2.09s-1.63-.83-1.36-1.93c.01-.06,.02-.11,.04-.17l2.15-7.06c.37-1.66,.25-2.96-.39-3.9-.74-1.11-2.13-1.67-4.17-1.67-.01,0-.02,0-.03,0-1.27,0-2.41,.22-3.4,.64-1.01,.42-2.05,1.13-3.12,2.13-.69-1.84-2.2-2.76-4.54-2.76-1.97,0-3.74,.56-5.32,1.67-1.58,1.11-2.64,2.54-3.18,4.3l-4.39,14.23h6.79l3.96-12.84c.31-1.01,.8-1.52,1.46-1.52,.35,0,.56,.1,.62,.31,.06,.2,0,.61-.19,1.21l-3.96,12.84h6.79l3.99-12.94c.29-.94,.76-1.42,1.4-1.42,.34,0,.54,.1,.59,.3,.05,.2-.02,.61-.21,1.22l-1.48,4.87-.3,1c-.58,2.18-.05,3.86,.85,5.06,.85,1.12,3.06,2.17,5.12,2.29,.34,.02,.77,.05,1.15,.06,1.67,.06,3.68-.12,5.93-1.44,1.5-.89,2.74-2.61,3.58-4.34h0s0,0,0,0c.06-.13,.12-.26,.18-.39,.21-.35,.62-.8,1.32-.81h3.68s.73-.02,.68,.77l-1.99,5.78h6.64l6.58-19.73h-6.43l-2.29,6.66Z"/>
-    </svg>
-    <span class="mh-brand-title">
-      <strong class="mh-brand-company">茗暉機械</strong>
-      <span class="mh-brand-dept">技術服務中心</span>
-    </span>
+    <img class="mh-brand-logo" data-asset="logo/logo.svg" src="./logo/logo.svg" alt="茗暉機械 技術服務中心" />
   </div>
 
   <nav class="mh-header-nav" aria-label="主導覽">
     <!-- 未來可在此新增操作手冊、技術資料等導覽連結 -->
+    <div class="mh-lang-dropdown" id="lang-dropdown">
+      <button
+        type="button"
+        class="mh-lang-trigger"
+        id="lang-trigger"
+        aria-label="Language"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-controls="lang-menu"
+      >
+        <svg class="mh-lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span class="mh-lang-value" id="lang-value">繁體中文</span>
+        <svg class="mh-lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+
+      <div class="mh-lang-menu" id="lang-menu" role="listbox" aria-label="Language">
+        <button type="button" class="mh-lang-option" role="option" data-lang="tc" aria-selected="true">
+          <span>繁體中文</span>
+          <svg class="mh-lang-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="mh-lang-option" role="option" data-lang="sc" aria-selected="false">
+          <span>简体中文</span>
+          <svg class="mh-lang-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="mh-lang-option" role="option" data-lang="vi" aria-selected="false">
+          <span>Tiếng Việt</span>
+          <svg class="mh-lang-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="mh-lang-option" role="option" data-lang="th" aria-selected="false">
+          <span>ภาษาไทย</span>
+          <svg class="mh-lang-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="mh-lang-option" role="option" data-lang="en" aria-selected="false">
+          <span>English</span>
+          <svg class="mh-lang-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
   </nav>
 </header>
